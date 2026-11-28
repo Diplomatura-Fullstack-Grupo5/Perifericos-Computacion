@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link, useRouteLoaderData } from "react-router";
 import { TarjetaProducto } from "../components/TarjetaProducto";
 import { FiltrosCatalogo } from "../components/FiltrosCatalogo";
 import { SelectorOrden } from "../components/SelectorOrden";
@@ -14,7 +15,13 @@ import { leerFiltros, useFiltrosCatalogo } from "../hooks/useFiltrosCatalogo";
 import { Spinner } from "../../../shared/components/atoms/Spinner";
 import { MensajeVacio } from "../../../shared/components/molecules/MensajeVacio";
 
+/**
+ * Catálogo de una categoría con filtros, orden y paginación guardados en la URL.
+ * Avisa si la categoría no existe o si la página pedida queda fuera de los resultados.
+ * @returns {JSX.Element}
+ */
 export function CatalogoPage() {
+  const { categorias } = useRouteLoaderData("publico");
   const { filtros, consulta, acciones } = useFiltrosCatalogo();
   const {
     category,
@@ -39,6 +46,9 @@ export function CatalogoPage() {
   const { products, total, error } = resultado;
   const loading = resultado.consulta !== consulta;
   const totalPaginas = Math.ceil(total / PRODUCTOS_POR_PAGINA);
+  const paginaFueraDeRango = total > 0 && page > totalPaginas;
+  const categoriaInexistente =
+    categorias.length > 0 && !categorias.includes(category);
 
   useEffect(() => {
     let ignoreResponse = false;
@@ -88,6 +98,16 @@ export function CatalogoPage() {
   function irAPagina(pagina) {
     acciones.cambiarPagina(pagina);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  if (categoriaInexistente) {
+    return (
+      <div className="container py-3">
+        <MensajeVacio>
+          Categoría no encontrada. <Link to="/catalogo">Ver el catálogo</Link>
+        </MensajeVacio>
+      </div>
+    );
   }
 
   return (
@@ -145,7 +165,20 @@ export function CatalogoPage() {
             </div>
           )}
 
-          {!loading && !error && products.length === 0 && (
+          {!loading && !error && paginaFueraDeRango && (
+            <MensajeVacio>
+              Esa página no existe.{" "}
+              <button
+                type="button"
+                className="btn btn-link p-0 align-baseline"
+                onClick={() => irAPagina(1)}
+              >
+                Ir a la página 1
+              </button>
+            </MensajeVacio>
+          )}
+
+          {!loading && !error && total === 0 && (
             <MensajeVacio>
               No hay productos que coincidan con los filtros elegidos.
             </MensajeVacio>
@@ -170,7 +203,7 @@ export function CatalogoPage() {
             </div>
           )}
 
-          {!loading && !error && (
+          {!loading && !error && !paginaFueraDeRango && (
             <Paginacion
               paginaActual={page}
               totalPaginas={totalPaginas}
