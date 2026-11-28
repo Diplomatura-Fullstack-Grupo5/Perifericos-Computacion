@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./FiltroCheckbox.css";
 
 const VISIBLE_OPTIONS = 5;
 
@@ -11,6 +12,7 @@ const VISIBLE_OPTIONS = 5;
  * @param {Array} props.selected Opciones marcadas.
  * @param {(option: any) => void} props.onToggle Se llama al marcar o desmarcar una opción.
  * @param {(option: any) => string} [props.formatOption] Texto a mostrar por opción (ej. true → "Sí").
+ * @returns {JSX.Element}
  */
 export function FiltroCheckbox({
   title,
@@ -35,8 +37,7 @@ export function FiltroCheckbox({
       {visibleOptions.map((option) => (
         <label
           key={String(option)}
-          className="d-flex align-items-center gap-2 mb-1"
-          style={{ cursor: "pointer" }}
+          className="d-flex align-items-center gap-2 mb-1 filtro-checkbox-opcion"
         >
           <input
             type="checkbox"

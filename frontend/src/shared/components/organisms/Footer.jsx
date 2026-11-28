@@ -10,6 +10,7 @@ const ENLACES = [
 
 /**
  * Pie de página del sitio (tienda y panel de administración).
+ * @returns {JSX.Element}
  */
 export function Footer() {
   const anio = new Date().getFullYear();

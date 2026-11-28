@@ -7,6 +7,7 @@ import "./MasVendidos.css";
  * alrededor, manteniendo el orden del ranking de izquierda a derecha.
  * @param {object} props
  * @param {object[]} props.productos Productos ordenados de más a menos vendido.
+ * @returns {JSX.Element}
  */
 export function MasVendidos({ productos }) {
   return (

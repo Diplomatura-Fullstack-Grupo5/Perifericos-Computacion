@@ -27,12 +27,11 @@ function textoCelda(fila, valor) {
  */
 export function TablaComparacion({ productos, filas, onQuitar }) {
   return (
-    <div className="table-responsive border rounded-3 bg-white">
+    <div className="table-responsive border rounded-3 bg-body">
       <table
         className="table mb-0 align-middle tabla-comparacion"
         style={{ minWidth: `${10 + productos.length * 12}rem` }}
       >
-        {/* -------------------- Encabezado: un producto por columna -------------------- */}
         <thead>
           <tr>
             <th scope="col" className="tabla-comparacion-spec">
@@ -64,7 +63,6 @@ export function TablaComparacion({ productos, filas, onQuitar }) {
           </tr>
         </thead>
 
-        {/* -------------------- Filas de specs -------------------- */}
         <tbody>
           {filas.map((fila) => (
             <tr key={fila.key}>

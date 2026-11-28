@@ -152,7 +152,6 @@ export function ComparadorPage() {
     <div className="container py-4">
       {avisoQuitados}
 
-      {/* -------------------- Título y opciones -------------------- */}
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <h1 className="fs-5 fw-bold mb-0">
           Comparando {productos.length}{" "}
@@ -204,7 +203,6 @@ export function ComparadorPage() {
         </div>
       )}
 
-      {/* -------------------- Tabla -------------------- */}
       {filasFiltradas.length === 0 ? (
         <MensajeVacio>
           Todos los productos tienen las mismas especificaciones.
@@ -223,7 +221,6 @@ export function ComparadorPage() {
         </button>
       )}
 
-      {/* -------------------- Leyenda -------------------- */}
       {leyenda}
     </div>
   );

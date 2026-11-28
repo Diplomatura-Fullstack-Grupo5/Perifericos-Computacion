@@ -60,7 +60,6 @@ export function PanelCarrito() {
         aria-modal="true"
         aria-labelledby={idTitulo}
       >
-        {/* -------------------- Encabezado -------------------- */}
         <div className="offcanvas-header border-bottom">
           <h2 id={idTitulo} className="offcanvas-title fs-5">
             Tu carrito {!vacio && <span className="text-secondary">({cantidad})</span>}
@@ -74,7 +73,6 @@ export function PanelCarrito() {
           />
         </div>
 
-        {/* -------------------- Productos -------------------- */}
         <div className="offcanvas-body d-flex flex-column">
           {vacio ? (
             <div className="m-auto text-center">
@@ -109,7 +107,6 @@ export function PanelCarrito() {
           )}
         </div>
 
-        {/* -------------------- Subtotal y botones -------------------- */}
         {!vacio && (
           <div className="border-top p-3">
             <div className="d-flex justify-content-between align-items-baseline mb-3">

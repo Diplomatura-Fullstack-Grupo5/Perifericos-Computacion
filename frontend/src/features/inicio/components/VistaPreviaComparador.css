@@ -19,12 +19,14 @@
   padding: 0.6rem 0.75rem;
 }
 
-.vista-comparador-difiere {
-  border-left: 3px solid var(--bs-warning) !important;
+.vista-comparador-tabla td.vista-comparador-difiere {
+  border-left: 3px solid var(--bs-warning);
 }
 
+/* Bootstrap pinta las celdas de .table con var(--bs-table-bg) y var(--bs-table-color) desde un
+   selector más específico: se cambian esas variables en lugar de pisar background y color. */
 .vista-comparador-mejor {
-  background: var(--bs-success-bg-subtle) !important;
-  color: var(--bs-success-text-emphasis);
+  --bs-table-bg: var(--bs-success-bg-subtle);
+  --bs-table-color: var(--bs-success-text-emphasis);
   font-weight: 700;
 }
