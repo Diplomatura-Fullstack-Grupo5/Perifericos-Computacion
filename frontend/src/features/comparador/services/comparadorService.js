@@ -15,6 +15,17 @@ export async function obtenerProductosPorIds(ids) {
 }
 
 /**
+ * Se queda con los productos de la misma categoría que el primero, para no mezclar categorías en
+ * la comparación aunque alguno haya cambiado de categoría después de elegirse.
+ * @param {object[]} productos En el orden en que se eligieron.
+ * @returns {object[]}
+ */
+export function soloMismaCategoria(productos) {
+  const categoria = productos[0]?.category;
+  return productos.filter((producto) => producto.category === categoria);
+}
+
+/**
  * Obtiene las definiciones de specs de una categoría (etiqueta, unidad, regla, etc.).
  * Simula `GET /api/categorias/:categoria/specs`.
  * @param {string} category Categoría (ej. "Mouses").

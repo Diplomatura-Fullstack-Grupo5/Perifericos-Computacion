@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Link } from "react-router";
 import { useComparador } from "../hooks/useComparador";
 import {
   obtenerProductosPorIds,
   obtenerDefinicionesSpecs,
+  soloMismaCategoria,
 } from "../services/comparadorService";
 import { armarFilasComparacion } from "../utils/armarFilasComparacion";
 import { TablaComparacion } from "../components/TablaComparacion";
@@ -11,8 +12,21 @@ import { TablaComparacionVacia } from "../components/TablaComparacionVacia";
 import { Spinner } from "../../../shared/components/atoms/Spinner";
 import { MensajeVacio } from "../../../shared/components/molecules/MensajeVacio";
 import { ModalConfirmacion } from "../../../shared/components/molecules/ModalConfirmacion";
+import { Aviso } from "../../../shared/components/molecules/Aviso";
 
 const FILAS_VISIBLES = 6;
+
+/**
+ * Obtiene los productos elegidos que todavía se pueden comparar y las definiciones de specs de su
+ * categoría real (no la guardada en la selección, que puede haber quedado vieja).
+ * @param {number[]} ids
+ * @returns {Promise<[object[], Object<string, object>]>}
+ */
+async function obtenerComparacion(ids) {
+  const productos = soloMismaCategoria(await obtenerProductosPorIds(ids));
+  if (productos.length === 0) return [productos, {}];
+  return [productos, await obtenerDefinicionesSpecs(productos[0].category)];
+}
 
 /**
  * Comparador: muestra lado a lado los productos elegidos (hasta 4, de la misma categoría),
@@ -20,7 +34,7 @@ const FILAS_VISIBLES = 6;
  * @returns {JSX.Element}
  */
 export function ComparadorPage() {
-  const { seleccion, categoria, quitar, vaciar } = useComparador();
+  const { seleccion, categoria, quitar, vaciar, sincronizar } = useComparador();
   const ids = seleccion.map((producto) => producto.id);
   const clave = ids.join(",");
 
@@ -33,20 +47,31 @@ export function ComparadorPage() {
   const [soloDiferencias, setSoloDiferencias] = useState(false);
   const [expandido, setExpandido] = useState(false);
   const [confirmarVaciar, setConfirmarVaciar] = useState(false);
+  const [cantidadQuitada, setCantidadQuitada] = useState(0);
+
+  /**
+   * Si algún producto elegido se borró o cambió de categoría, lo saca de la selección (así coincide
+   * el contador del Navbar) y avisa cuántos se quitaron.
+   * @param {object[]} productos Los que siguen siendo comparables.
+   */
+  const ajustarSeleccion = useEffectEvent((productos) => {
+    const cambio =
+      productos.length !== seleccion.length ||
+      productos.some((producto, i) => producto.category !== seleccion[i].category);
+    if (!cambio) return;
+    sincronizar(productos);
+    setCantidadQuitada(seleccion.length - productos.length);
+  });
 
   useEffect(() => {
     if (clave === "") return;
     let ignoreResponse = false;
-    const idsPedidos = clave.split(",").map(Number);
 
-    Promise.all([
-      obtenerProductosPorIds(idsPedidos),
-      obtenerDefinicionesSpecs(categoria),
-    ])
+    obtenerComparacion(clave.split(",").map(Number))
       .then(([productos, definiciones]) => {
-        if (!ignoreResponse) {
-          setResultado({ clave, productos, definiciones, error: null });
-        }
+        if (ignoreResponse) return;
+        setResultado({ clave, productos, definiciones, error: null });
+        ajustarSeleccion(productos);
       })
       .catch((err) => {
         if (ignoreResponse) return;
@@ -63,7 +88,7 @@ export function ComparadorPage() {
     return () => {
       ignoreResponse = true;
     };
-  }, [clave, categoria]);
+  }, [clave]);
 
   const productos = ids
     .map((id) => resultado.productos.find((producto) => producto.id === id))
@@ -78,9 +103,18 @@ export function ComparadorPage() {
     </p>
   );
 
+  const avisoQuitados = cantidadQuitada > 0 && (
+    <Aviso tipo="info" onCerrar={() => setCantidadQuitada(0)}>
+      {cantidadQuitada === 1
+        ? "Quitamos 1 producto que ya no está disponible para comparar."
+        : `Quitamos ${cantidadQuitada} productos que ya no están disponibles para comparar.`}
+    </Aviso>
+  );
+
   if (seleccion.length === 0) {
     return (
       <div className="container py-4">
+        {avisoQuitados}
         <h1 className="fs-5 fw-bold mb-1">Comparador</h1>
         <p className="text-secondary mb-3">
           Todavía no elegiste productos. Marcá &quot;Comparar&quot; en hasta 4
@@ -116,6 +150,8 @@ export function ComparadorPage() {
 
   return (
     <div className="container py-4">
+      {avisoQuitados}
+
       {/* -------------------- Título y opciones -------------------- */}
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <h1 className="fs-5 fw-bold mb-0">
