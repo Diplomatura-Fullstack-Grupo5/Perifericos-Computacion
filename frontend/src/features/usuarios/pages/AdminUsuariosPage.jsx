@@ -13,6 +13,7 @@ import { MensajeVacio } from "../../../shared/components/molecules/MensajeVacio"
 import { Paginacion } from "../../../shared/components/molecules/Paginacion";
 import { ModalConfirmacion } from "../../../shared/components/molecules/ModalConfirmacion";
 import { useFiltrosUrl } from "../../../shared/hooks/useFiltrosUrl";
+import { mensajeDeError } from "../../../shared/utils/mensajeDeError";
 
 /** Textos del modal que confirma cada cambio de rol, según el rol nuevo. */
 const CONFIRMACIONES = {
@@ -115,8 +116,7 @@ export function AdminUsuariosPage() {
       });
     } catch (err) {
       console.error("Error al cambiar el rol del usuario:", err);
-      // Solo los errores de las reglas de negocio (sin `status` HTTP) traen un mensaje para el usuario.
-      const detalle = err.status === undefined ? err.message : "Por favor, intentá de nuevo.";
+      const detalle = mensajeDeError(err, "Por favor, intentá de nuevo.");
       setAviso({ tipo: "danger", texto: `No se pudo cambiar el rol de ${usuario.name}. ${detalle}` });
     } finally {
       setIdGuardando(null);
