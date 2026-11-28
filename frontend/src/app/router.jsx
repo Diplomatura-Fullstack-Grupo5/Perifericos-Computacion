@@ -2,7 +2,7 @@ import { createBrowserRouter, redirect } from "react-router";
 import { LayoutPublico } from "./layouts/LayoutPublico";
 import { LayoutPrivado } from "./layouts/LayoutPrivado";
 import { InicioPage } from "../features/inicio";
-import { CatalogoPage, obtenerCategorias } from "../features/catalogo";
+import { CatalogoPage, obtenerDefinicionesSpecs } from "../features/catalogo";
 import { InicioSesionPage, MiCuentaPage, RegistroPage } from "../features/auth";
 import { MensajeVacio } from "../shared/components/molecules/MensajeVacio";
 import { PaginaError } from "../shared/components/molecules/PaginaError";
@@ -54,17 +54,18 @@ function redirigirSiHaySesion() {
 }
 
 /**
- * Loader del layout público: trae las categorías una sola vez para el Navbar y las páginas hijas
- * (que las leen con `useRouteLoaderData("publico")`). Si falla, devuelve una lista vacía para que
- * el sitio siga funcionando sin el menú de categorías.
- * @returns {Promise<{ categorias: string[] }>}
+ * Loader del layout público: trae las categorías y sus definiciones de specs una sola vez, para el
+ * Navbar y las páginas hijas (que las leen con `useRouteLoaderData("publico")`). Si falla, devuelve
+ * datos vacíos para que el sitio siga funcionando sin el menú de categorías.
+ * @returns {Promise<{ categorias: string[], definiciones: Object<string, object> }>}
  */
 async function cargarLayoutPublico() {
   try {
-    return { categorias: await obtenerCategorias() };
+    const definiciones = await obtenerDefinicionesSpecs();
+    return { categorias: Object.keys(definiciones), definiciones };
   } catch (err) {
     console.error("Error al cargar las categorías:", err);
-    return { categorias: [] };
+    return { categorias: [], definiciones: {} };
   }
 }
 

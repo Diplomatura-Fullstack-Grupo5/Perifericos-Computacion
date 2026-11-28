@@ -11,6 +11,7 @@ import {
 import { FormularioProducto } from "../components/FormularioProducto";
 import { Spinner } from "../../../shared/components/atoms/Spinner";
 import { MensajeVacio } from "../../../shared/components/molecules/MensajeVacio";
+import { mensajeDeError } from "../../../shared/utils/mensajeDeError";
 
 /**
  * Obtiene lo que necesita el formulario: el producto (si se edita), las definiciones de specs,
@@ -77,7 +78,9 @@ export function AdminFormularioProductoPage() {
       });
     } catch (err) {
       console.error("Error al guardar el producto:", err);
-      setErrorGuardar(err.message || "No se pudo guardar el producto. Por favor, intentá de nuevo.");
+      setErrorGuardar(
+        mensajeDeError(err, "No se pudo guardar el producto. Por favor, intentá de nuevo."),
+      );
       setGuardando(false);
     }
   }

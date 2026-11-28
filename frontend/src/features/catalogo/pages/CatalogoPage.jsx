@@ -9,7 +9,6 @@ import {
   obtenerProductos,
   obtenerMarcas,
   obtenerOpcionesSpecs,
-  obtenerDefinicionesSpecs,
 } from "../services/catalogoService";
 import { leerFiltros, useFiltrosCatalogo } from "../hooks/useFiltrosCatalogo";
 import { Spinner } from "../../../shared/components/atoms/Spinner";
@@ -21,7 +20,7 @@ import { MensajeVacio } from "../../../shared/components/molecules/MensajeVacio"
  * @returns {JSX.Element}
  */
 export function CatalogoPage() {
-  const { categorias } = useRouteLoaderData("publico");
+  const { categorias, definiciones: specsDefinitions } = useRouteLoaderData("publico");
   const { filtros, consulta, acciones } = useFiltrosCatalogo();
   const {
     category,
@@ -39,11 +38,14 @@ export function CatalogoPage() {
     total: 0,
     error: null,
   });
-  const [specsDefinitions, setSpecsDefinitions] = useState({});
-  const [brands, setBrands] = useState([]);
-  const [specOptions, setSpecOptions] = useState({});
+  const [opcionesFiltros, setOpcionesFiltros] = useState({
+    brands: [],
+    specOptions: {},
+    error: null,
+  });
 
   const { products, total, error } = resultado;
+  const { brands, specOptions } = opcionesFiltros;
   const loading = resultado.consulta !== consulta;
   const totalPaginas = Math.ceil(total / PRODUCTOS_POR_PAGINA);
   const paginaFueraDeRango = total > 0 && page > totalPaginas;
@@ -80,20 +82,25 @@ export function CatalogoPage() {
 
   useEffect(() => {
     let ignoreResponse = false;
-    obtenerMarcas({ category }).then((data) => {
-      if (!ignoreResponse) setBrands(data);
-    });
-    obtenerOpcionesSpecs({ category }).then((data) => {
-      if (!ignoreResponse) setSpecOptions(data);
-    });
+
+    Promise.all([obtenerMarcas({ category }), obtenerOpcionesSpecs({ category })])
+      .then(([brands, specOptions]) => {
+        if (!ignoreResponse) setOpcionesFiltros({ brands, specOptions, error: null });
+      })
+      .catch((err) => {
+        if (ignoreResponse) return;
+        console.error("Error al obtener los filtros:", err);
+        setOpcionesFiltros({
+          brands: [],
+          specOptions: {},
+          error: "No se pudieron cargar los filtros. Por favor, intentá de nuevo.",
+        });
+      });
 
     return () => {
       ignoreResponse = true;
     };
   }, [category]);
-  useEffect(() => {
-    obtenerDefinicionesSpecs().then((data) => setSpecsDefinitions(data));
-  }, []);
 
   function irAPagina(pagina) {
     acciones.cambiarPagina(pagina);
@@ -127,6 +134,11 @@ export function CatalogoPage() {
           </button>
 
           <div className="collapse d-md-block" id="filter-panel">
+            {opcionesFiltros.error && (
+              <div className="alert alert-danger small" role="alert">
+                {opcionesFiltros.error}
+              </div>
+            )}
             <FiltrosCatalogo
               key={category}
               brands={brands}

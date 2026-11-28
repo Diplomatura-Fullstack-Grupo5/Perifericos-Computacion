@@ -119,17 +119,8 @@ export async function obtenerMarcas({ category } = {}) {
 }
 
 /**
- * Obtiene los nombres de las categorías, en el orden de categorias.json.
- * Simula `GET /api/categorias`.
- * @returns {Promise<string[]>}
- */
-export async function obtenerCategorias() {
-  const data = await pedir(ENDPOINTS.categorias);
-  return Object.keys(data);
-}
-
-/**
- * Obtiene las definiciones de specs de todas las categorías (etiqueta, unidad, featured, rule, filter).
+ * Obtiene las definiciones de specs de todas las categorías (etiqueta, unidad, featured, rule, filter),
+ * con las categorías en el orden de categorias.json. Simula `GET /api/categorias`.
  * @returns {Promise<Object<string, object>>} Ej. `{ Mouses: { weight_g: { label: "Peso", unit: "g", ... } } }`
  */
 export async function obtenerDefinicionesSpecs() {
