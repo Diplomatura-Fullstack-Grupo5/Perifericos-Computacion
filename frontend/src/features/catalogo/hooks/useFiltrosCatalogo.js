@@ -59,6 +59,7 @@ function aNumeroONull(texto) {
 export function leerFiltros(params) {
   const specs = {};
   const ranges = {};
+  const orden = params.get("orden");
 
   for (const [clave, valor] of params) {
     if (PARAMETROS_FIJOS.includes(clave)) continue;
@@ -76,7 +77,9 @@ export function leerFiltros(params) {
 
   return {
     category: params.get("categoria") ?? CATEGORIA_POR_DEFECTO,
-    sort: params.get("orden") ?? OPCIONES_ORDEN[0].value,
+    sort: OPCIONES_ORDEN.some((opcion) => opcion.value === orden)
+      ? orden
+      : OPCIONES_ORDEN[0].value,
     brands: params.getAll("marca"),
     specs,
     ranges,

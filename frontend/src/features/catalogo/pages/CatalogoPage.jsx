@@ -10,10 +10,7 @@ import {
   obtenerOpcionesSpecs,
   obtenerDefinicionesSpecs,
 } from "../services/catalogoService";
-import {
-  leerFiltros,
-  useFiltrosCatalogo,
-} from "../hooks/useFiltrosCatalogo";
+import { leerFiltros, useFiltrosCatalogo } from "../hooks/useFiltrosCatalogo";
 import { Spinner } from "../../../shared/components/atoms/Spinner";
 import { MensajeVacio } from "../../../shared/components/molecules/MensajeVacio";
 
@@ -59,7 +56,8 @@ export function CatalogoPage() {
             consulta,
             products: [],
             total: 0,
-            error: "Error al obtener los productos. Por favor, intentá de nuevo.",
+            error:
+              "Error al obtener los productos. Por favor, intentá de nuevo.",
           });
         });
     }, 300);
