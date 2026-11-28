@@ -7,10 +7,8 @@ import { InicioSesionPage, MiCuentaPage, RegistroPage } from "../features/auth";
 import { MensajeVacio } from "../shared/components/molecules/MensajeVacio";
 import { PaginaError } from "../shared/components/molecules/PaginaError";
 import { Spinner } from "../shared/components/atoms/Spinner";
-import { Legales } from "../features/legal";
+import { ContactoPage, LegalesPage, NosotrosPage } from "../features/institucional";
 import { ComparadorPage } from "../features/comparador";
-import { NosotrosPage } from "../features/nosotros";
-import { ContactoPage } from "../features/contacto";
 import {
   ProductoPage,
   AdminProductosPage,
@@ -99,7 +97,7 @@ export const router = createBrowserRouter([
           { path: "producto/:id", element: <ProductoPage /> },
           { path: "comparador", element: <ComparadorPage /> },
           { path: "finalizar-compra", element: <FinalizarCompraPage /> },
-          { path: "legales", element: <Legales /> },
+          { path: "legales", element: <LegalesPage /> },
           { path: "nosotros", element: <NosotrosPage /> },
           { path: "contacto", element: <ContactoPage /> },
           {

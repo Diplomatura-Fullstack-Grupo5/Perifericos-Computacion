@@ -1,10 +1,9 @@
 import { formatearPrecio } from "../../../shared/utils/formatearPrecio";
-
-/** Con esta cantidad de unidades o menos, se muestra "¡Últimas unidades!". */
-const LIMITE_ULTIMAS_UNIDADES = 5;
+import { LIMITE_STOCK_BAJO } from "../services/productosService";
 
 /**
  * Devuelve el texto y los colores de la etiqueta de stock, sin mostrar la cantidad exacta.
+ * Con stock bajo (el mismo límite que marca el panel) muestra "¡Últimas unidades!".
  * @param {number} stock Unidades disponibles.
  * @returns {{ texto: string, clases: string }}
  */
@@ -12,7 +11,7 @@ function obtenerEtiquetaStock(stock) {
   if (stock <= 0) {
     return { texto: "Sin stock", clases: "bg-secondary-subtle text-secondary-emphasis" };
   }
-  if (stock <= LIMITE_ULTIMAS_UNIDADES) {
+  if (stock <= LIMITE_STOCK_BAJO) {
     return { texto: "¡Últimas unidades!", clases: "bg-warning-subtle text-warning-emphasis" };
   }
   return { texto: "En stock", clases: "bg-success-subtle text-success-emphasis" };

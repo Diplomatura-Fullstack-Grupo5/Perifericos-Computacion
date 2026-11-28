@@ -1,5 +1,9 @@
 import { enviar, pedir } from "../../../api/cliente";
 import { ENDPOINTS } from "../../../api/endpoints";
+import { obtenerDefinicionesSpecs, obtenerMarcasPorCategoria } from "../../catalogo";
+
+/** Categorías, definiciones de specs y marcas son del catálogo: las páginas de productos las piden por acá. */
+export { obtenerDefinicionesSpecs, obtenerMarcasPorCategoria };
 
 /** Cantidad de productos por página del listado del panel. */
 export const PRODUCTOS_POR_PAGINA_PANEL = 20;
@@ -54,23 +58,6 @@ export async function obtenerProducto(id) {
   return data.find((product) => product.id === Number(id)) ?? null;
 }
 
-/**
- * Obtiene las definiciones de specs de todas las categorías (etiqueta, tipo, unidad…).
- * Las claves del objeto son los nombres de las categorías, en su orden.
- * @returns {Promise<Object<string, Object<string, object>>>}
- *   Ej. `{ Mouses: { weight_g: { label: "Peso", type: "number", unit: "g" } } }`
- */
-export async function obtenerDefinicionesSpecs() {
-  return pedir(ENDPOINTS.categorias);
-}
-
-/**
- * Obtiene las marcas de cada categoría. Simula `GET /api/marcas`.
- * @returns {Promise<Object<string, string[]>>} Ej. `{ Mouses: ["Logitech", "Razer"] }`
- */
-export async function obtenerMarcas() {
-  return pedir(ENDPOINTS.marcas);
-}
 
 /**
  * Obtiene, por categoría y spec, los valores de texto que ya usan los productos, para sugerirlos
@@ -106,7 +93,7 @@ export async function obtenerValoresSpecs() {
 async function validarProducto(producto) {
   const [definiciones, marcas] = await Promise.all([
     obtenerDefinicionesSpecs(),
-    obtenerMarcas(),
+    obtenerMarcasPorCategoria(),
   ]);
   const definicionesCategoria = definiciones[producto.category];
 
