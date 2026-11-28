@@ -1,7 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { useNavigate } from "react-router";
-import { obtenerSugerencias } from "../services/productosService";
-import { MINIMO_LETRAS_BUSQUEDA } from "../utils/buscarSugerencias";
+import { MINIMO_LETRAS_BUSQUEDA, obtenerSugerencias } from "../services/productosService";
 import { formatearPrecio } from "../../../shared/utils/formatearPrecio";
 import "./BuscadorProductos.css";
 
