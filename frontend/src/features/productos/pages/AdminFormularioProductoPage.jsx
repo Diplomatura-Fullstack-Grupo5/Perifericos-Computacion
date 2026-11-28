@@ -4,7 +4,7 @@ import {
   actualizarProducto,
   crearProducto,
   obtenerDefinicionesSpecs,
-  obtenerMarcas,
+  obtenerMarcasPorCategoria,
   obtenerProducto,
   obtenerValoresSpecs,
 } from "../services/productosService";
@@ -23,7 +23,7 @@ async function cargarFormulario(id) {
   const [producto, definiciones, marcas, valoresSpecs] = await Promise.all([
     id ? obtenerProducto(id) : null,
     obtenerDefinicionesSpecs(),
-    obtenerMarcas(),
+    obtenerMarcasPorCategoria(),
     obtenerValoresSpecs(),
   ]);
   return { producto, definiciones, marcas, valoresSpecs };

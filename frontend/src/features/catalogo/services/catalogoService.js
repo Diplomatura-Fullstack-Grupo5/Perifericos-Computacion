@@ -108,23 +108,45 @@ export async function obtenerProductos({
 
 //! Agregar un brand en productos, implica agregarlo aca tambien. Replantear en backend
 /**
- * Obtiene las marcas que tienen productos en la categoría.
+ * Obtiene las marcas de todas las categorías. Simula `GET /api/marcas`.
+ * Las usan también el ABM de productos (feature productos).
+ * @returns {Promise<Object<string, string[]>>} Ej. `{ Mouses: ["Logitech", "Razer"] }`
+ */
+export async function obtenerMarcasPorCategoria() {
+  return pedir(ENDPOINTS.marcas);
+}
+
+/**
+ * Obtiene las marcas que tienen productos en la categoría. Simula `GET /api/marcas?categoria=`.
  * @param {object} [params]
  * @param {string} [params.category] Categoría (ej. "Mouses").
  * @returns {Promise<string[]>}
  */
 export async function obtenerMarcas({ category } = {}) {
-  const data = await pedir(ENDPOINTS.marcas);
+  const data = await obtenerMarcasPorCategoria();
   return data[category] ?? [];
 }
 
 /**
- * Obtiene las definiciones de specs de todas las categorías (etiqueta, unidad, featured, rule, filter),
- * con las categorías en el orden de categorias.json. Simula `GET /api/categorias`.
- * @returns {Promise<Object<string, object>>} Ej. `{ Mouses: { weight_g: { label: "Peso", unit: "g", ... } } }`
+ * Obtiene las definiciones de specs de todas las categorías (etiqueta, tipo, unidad, featured,
+ * rule, filter), con las categorías en el orden de categorias.json. Simula `GET /api/categorias`.
+ * Las usan también el layout público, la ficha y el ABM de productos.
+ * @returns {Promise<Object<string, Object<string, object>>>}
+ *   Ej. `{ Mouses: { weight_g: { label: "Peso", type: "number", unit: "g", ... } } }`
  */
 export async function obtenerDefinicionesSpecs() {
   return pedir(ENDPOINTS.categorias);
+}
+
+/**
+ * Obtiene las definiciones de specs de una categoría. Simula `GET /api/categorias/:categoria/specs`.
+ * La usa el comparador.
+ * @param {string} category Categoría (ej. "Mouses").
+ * @returns {Promise<Object<string, object>>} Objeto vacío si la categoría no existe.
+ */
+export async function obtenerDefinicionesCategoria(category) {
+  const data = await obtenerDefinicionesSpecs();
+  return data[category] ?? {};
 }
 
 /**

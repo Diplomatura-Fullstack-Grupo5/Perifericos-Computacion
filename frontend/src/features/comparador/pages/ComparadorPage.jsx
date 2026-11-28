@@ -1,11 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { Link } from "react-router";
 import { useComparador } from "../hooks/useComparador";
-import {
-  obtenerProductosPorIds,
-  obtenerDefinicionesSpecs,
-  soloMismaCategoria,
-} from "../services/comparadorService";
+import { obtenerComparacion } from "../services/comparadorService";
 import { armarFilasComparacion } from "../utils/armarFilasComparacion";
 import { TablaComparacion } from "../components/TablaComparacion";
 import { TablaComparacionVacia } from "../components/TablaComparacionVacia";
@@ -15,18 +11,6 @@ import { ModalConfirmacion } from "../../../shared/components/molecules/ModalCon
 import { Aviso } from "../../../shared/components/molecules/Aviso";
 
 const FILAS_VISIBLES = 6;
-
-/**
- * Obtiene los productos elegidos que todavía se pueden comparar y las definiciones de specs de su
- * categoría real (no la guardada en la selección, que puede haber quedado vieja).
- * @param {number[]} ids
- * @returns {Promise<[object[], Object<string, object>]>}
- */
-async function obtenerComparacion(ids) {
-  const productos = soloMismaCategoria(await obtenerProductosPorIds(ids));
-  if (productos.length === 0) return [productos, {}];
-  return [productos, await obtenerDefinicionesSpecs(productos[0].category)];
-}
 
 /**
  * Comparador: muestra lado a lado los productos elegidos (hasta 4, de la misma categoría),

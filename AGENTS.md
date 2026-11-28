@@ -97,12 +97,12 @@ src/
 │   ├── endpoints.js      # URL_BASE + ENDPOINTS de cada recurso
 │   └── cliente.js        # pedir() y enviar(): los únicos fetch de la aplicación
 ├── features/             # un módulo por funcionalidad
-│   └── <feature>/        # catalogo, productos, comparador, carrito, pedidos, auth, dashboard…
+│   └── <feature>/        # catalogo, productos, comparador, carrito, pedidos, auth, usuarios, dashboard, inicio, institucional
 │       ├── components/   # componentes propios de la feature (con su .css al lado)
 │       ├── pages/        # una página por ruta (<Nombre>Page.jsx)
 │       ├── services/     # <feature>Service.js: obtiene datos usando api/cliente.js
 │       ├── hooks/        # hooks propios, si hacen falta (useComparador, useCarrito…)
-│       └── index.js      # lo que la feature expone hacia afuera (sus páginas)
+│       └── index.js      # lo que la feature expone hacia afuera (sus páginas y lo que usan otras)
 ├── shared/               # lo genérico: no conoce ninguna feature
 │   ├── components/       # atoms (Spinner, Boton…), molecules (MensajeVacio…), organisms (Navbar…)
 │   ├── hooks/            # useFetch, useLocalStorage…
@@ -117,6 +117,10 @@ Reglas:
   y los services usan `pedir()` con las rutas de `ENDPOINTS`.
 - Una feature no importa archivos internos de otra; usa lo que esa feature exporta en su
   `index.js`. Si algo lo necesitan varias features, va a `shared/`.
+- **`catalogo` es dueño de las categorías, las marcas y las definiciones de specs**, como el módulo
+  `catalogo` del backend. Las demás features (`comparador`, `productos`, el layout público) las
+  piden con lo que exporta `catalogo/index.js` (`obtenerDefinicionesSpecs`,
+  `obtenerDefinicionesCategoria`, `obtenerMarcasPorCategoria`); no las vuelven a escribir.
 - `shared/` nunca importa nada de `features/`.
 - Un componente que usa una sola feature vive en esa feature, aunque sea genérico. Se mueve a
   `shared/` cuando otra feature lo necesite.
@@ -135,6 +139,11 @@ Reglas:
   `AdminFormularioProductoPage`, `AdminDashboardPage`), para distinguirlas de las públicas del mismo
   dominio (`ProductoPage`). No se usa una subcarpeta `admin/`: público y privado no son carpetas, lo
   resuelven el layout y el control de acceso.
+- `auth` y `usuarios` son dos features del front contra el **mismo módulo `usuarios` del backend**:
+  `auth` es lo del propio usuario (registro, inicio de sesión, sesión y "Mi cuenta") y `usuarios`
+  es la gestión de usuarios y roles del panel.
+- `institucional` junta las páginas de contenido fijo (`NosotrosPage`, `ContactoPage`,
+  `LegalesPage`). No tiene `services/` ni módulo en el backend, porque no maneja datos.
 
 ### Datos de práctica (`database/`)
 
