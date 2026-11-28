@@ -4,8 +4,8 @@ import "./NosotrosPage.css";
 
 const DATOS = [
   { valor: "2026", texto: "Año en que abrimos" },
-  { valor: "+3.200", texto: "Pedidos entregados" },
-  { valor: "+450", texto: "Productos con especificaciones cargadas" },
+  { valor: "100 %", texto: "Productos con garantía oficial" },
+  { valor: "10 días", texto: "Para cambios y devoluciones" },
   { valor: "24 h", texto: "Tiempo de respuesta a consultas" },
 ];
 

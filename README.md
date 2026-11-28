@@ -25,8 +25,8 @@ las diferencias.
 
 ### Sitio público
 
-- Catálogo con búsqueda y filtros por categoría, marca, precio y especificaciones.
-- Ficha de producto con galería, precio, stock y tabla de especificaciones técnicas.
+- Catálogo con filtros por categoría, marca, precio y especificaciones.
+- Ficha de producto con imagen, precio, stock y tabla de especificaciones técnicas.
 - Comparador de hasta 4 productos de la misma categoría, que resalta las diferencias y el mejor
   valor de cada especificación.
 - Carrito de compras y confirmación de pedido.
@@ -34,8 +34,10 @@ las diferencias.
 
 ### Panel de administración
 
-- Dashboard con ventas, pedidos, ticket promedio, productos más comparados y alertas de stock bajo.
-- Alta, baja y modificación de productos con sus especificaciones, categorías y marcas.
+- Dashboard con ventas, pedidos, ticket promedio, ventas por categoría y medio de pago, productos
+  más vendidos y alertas de stock bajo.
+- Alta, baja y modificación de productos con sus especificaciones.
+- Alta, baja y modificación de marcas (pendiente).
 - Gestión de pedidos y cambio de estado.
 - Gestión de usuarios y roles (cliente / administrador).
 
@@ -69,11 +71,11 @@ un dominio queda en un solo lugar. Además, hay un único despliegue y una únic
 
 ## Estructura del repositorio
 
-| Carpeta     | Contenido                      |
-| ----------- | ------------------------------ |
-| `frontend/` | Aplicación React + Vite        |
-| `backend/`  | API REST (en preparación)      |
-| `database/` | Base de datos (en preparación) |
+| Carpeta     | Contenido                                                           |
+| ----------- | ------------------------------------------------------------------- |
+| `frontend/` | Aplicación React + Vite                                             |
+| `backend/`  | API REST (en preparación)                                           |
+| `database/` | Datos de práctica en JSON, que hacen de API mientras no hay backend |
 
 ## Cómo ejecutar el frontend
 
@@ -83,6 +85,38 @@ Requiere Node.js. Desde la carpeta `frontend/`:
 npm install
 npm run dev
 ```
+
+Abrir la dirección que muestra la consola (por defecto http://localhost:5173).
+
+## Datos de práctica
+
+Mientras no exista el backend, el frontend lee y guarda los datos en los archivos de `database/`
+(productos, categorías, marcas, pedidos y usuarios):
+
+- Los datos **solo se sirven con `npm run dev` o `npm run preview`**. Un `npm run build` publicado
+  como sitio estático queda sin datos.
+- **Usar el sitio modifica esos archivos**: crear un pedido descuenta stock, el panel edita
+  productos, el registro agrega usuarios, etc. Para volver a los datos originales, desde la raíz
+  del repositorio:
+
+  ```bash
+  git checkout database/
+  ```
+
+### Usuarios de prueba
+
+| Rol           | Correo                     | Contraseña      |
+| ------------- | -------------------------- | --------------- |
+| Administrador | `admin@puntotech.com.ar`   | `PuntoTech2026` |
+| Cliente       | `cliente@puntotech.com.ar` | `PuntoTech2026` |
+
+- **Panel de administración:** iniciar sesión en `/iniciar-sesion` con la cuenta de administrador.
+  Lleva directo a `/admin` (dashboard, productos, pedidos y usuarios).
+- **Cliente:** con la cuenta de cliente se puede comprar con sesión iniciada y ver los datos y
+  pedidos en "Mi cuenta".
+
+Son cuentas solo para probar los datos de práctica. En el backend real las contraseñas no van en
+el repositorio.
 
 ## Equipo
 

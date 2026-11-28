@@ -49,8 +49,8 @@ function responder(res, status, datos) {
 
 /**
  * Simula las escrituras de la API sobre una colección de /database, guardando en su archivo JSON:
- * `POST /database/<coleccion>` agrega (con el id siguiente), `PUT /database/<coleccion>/:id` reemplaza
- * los campos enviados y `DELETE /database/<coleccion>/:id` borra.
+ * `POST /database/<coleccion>` agrega (con el id siguiente), `PUT /database/<coleccion>/:id` modifica
+ * los campos enviados (los demás se conservan) y `DELETE /database/<coleccion>/:id` borra.
  * `PATCH /database/<coleccion>/:id/<accion>` modifica solo los campos enviados, para las acciones
  * puntuales de la API (ej. `PATCH /pedidos/:id/estado` con `{ "status": "enviado" }`).
  * Las reglas de negocio no van acá: las aplica el service de la feature, como hará el backend.
