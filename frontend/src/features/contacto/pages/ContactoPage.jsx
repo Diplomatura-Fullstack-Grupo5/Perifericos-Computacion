@@ -54,7 +54,6 @@ export function ContactoPage() {
 
       <div className="container py-4">
         <div className="row g-4 mb-5">
-          {/* -------------------- Formulario -------------------- */}
           <div className="col-lg-7">
             <section className="contacto-tarjeta h-100 p-4">
               <h2 className="fs-4 fw-bold mb-3">Enviános tu consulta</h2>
@@ -62,7 +61,6 @@ export function ContactoPage() {
             </section>
           </div>
 
-          {/* -------------------- Otras formas de contacto y mapa -------------------- */}
           <div className="col-lg-5 d-flex flex-column gap-4">
             <section className="contacto-tarjeta p-4">
               <h2 className="fs-5 fw-bold mb-3">Otras formas de contacto</h2>
@@ -97,7 +95,6 @@ export function ContactoPage() {
           </div>
         </div>
 
-        {/* -------------------- Preguntas frecuentes -------------------- */}
         <section>
           <h2 className="fs-3 fw-bold mb-3">Preguntas frecuentes</h2>
           <div className="contacto-tarjeta px-4 py-2">

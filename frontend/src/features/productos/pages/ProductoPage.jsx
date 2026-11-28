@@ -81,12 +81,10 @@ export function ProductoPage() {
       <MigasProducto category={producto.category} name={producto.name} />
 
       <div className="row g-4">
-        {/* -------------------- Columna izquierda: Imagen -------------------- */}
         <div className="col-md-5">
           <ImagenProducto image={producto.image} name={producto.name} />
         </div>
 
-        {/* -------------------- Columna derecha: Información y specs -------------------- */}
         <div className="col-md-7">
           <InfoProducto
             brand={producto.brand}

@@ -47,7 +47,6 @@ export function TarjetaProducto({
 
   return (
     <div className="card h-100 product-card">
-      {/* -------------------- Imagen -------------------- */}
       {/* Fuera del orden de tabulación: el nombre ya es un link a la misma ficha. */}
       <Link
         to={`/producto/${id}`}
@@ -67,7 +66,6 @@ export function TarjetaProducto({
         )}
       </Link>
 
-      {/* -------------------- Nombre -------------------- */}
       <div className="card-body d-flex flex-column p-3">
         <h3 className="card-title fs-6 fw-semibold mb-2">
           <Link to={`/producto/${id}`} className="product-card-name">
@@ -75,7 +73,6 @@ export function TarjetaProducto({
           </Link>
         </h3>
 
-        {/* -------------------- Pills -------------------- */}
         <div className="d-flex flex-wrap mb-2 gap-1">
           {Object.entries(specs)
             .filter(
@@ -93,12 +90,10 @@ export function TarjetaProducto({
             ))}
         </div>
 
-        {/* -------------------- Precio -------------------- */}
         <p className="fs-5 fw-bold text-primary mb-3">
           {formatearPrecio(price)}
         </p>
 
-        {/* -------------------- Check y Boton -------------------- */}
         <div className="d-flex justify-content-between align-items-center mt-auto">
           <label
             className={`d-flex align-items-center gap-2 small mb-0 product-card-compare ${bloqueoComparar ? "product-card-compare-bloqueado" : ""}`}

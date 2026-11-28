@@ -56,7 +56,6 @@ export function Legales() {
         ))}
       </nav>
 
-      {/* ---------------------------------------------------------------- */}
       <section id="terminos" className="legales__seccion">
         <h2>Términos y condiciones</h2>
 
@@ -116,7 +115,6 @@ export function Legales() {
         </p>
       </section>
 
-      {/* ---------------------------------------------------------------- */}
       <section id="privacidad" className="legales__seccion">
         <h2>Política de privacidad</h2>
 
@@ -149,7 +147,6 @@ export function Legales() {
         </p>
       </section>
 
-      {/* ---------------------------------------------------------------- */}
       <section id="devoluciones" className="legales__seccion">
         <h2>Cambios, devoluciones y garantía</h2>
 
@@ -175,7 +172,6 @@ export function Legales() {
         </ul>
       </section>
 
-      {/* ---------------------------------------------------------------- */}
       <section id="arrepentimiento" className="legales__seccion">
         <h2>Botón de arrepentimiento</h2>
         <p>

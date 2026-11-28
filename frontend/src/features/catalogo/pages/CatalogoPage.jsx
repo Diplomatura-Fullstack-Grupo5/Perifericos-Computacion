@@ -120,7 +120,6 @@ export function CatalogoPage() {
   return (
     <div className="container py-3">
       <div className="row g-3">
-        {/* -------------------- Columna izquierda: Filtrado -------------------- */}
         <aside className="col-md-3">
           <button
             type="button"
@@ -157,18 +156,15 @@ export function CatalogoPage() {
           </div>
         </aside>
 
-        {/* -------------------- Columna derecha: Grilla de productos -------------------- */}
         <section className="col-md-9">
-          {/* Título */}
           <div className="d-flex justify-content-between align-items-center mb-3">
-            <h2 className="fs-6 fw-bold mb-0">
+            <h1 className="fs-6 fw-bold mb-0">
               {category} · {total} {total === 1 ? "resultado" : "resultados"}
-            </h2>
+            </h1>
 
             <SelectorOrden sort={sort} onChange={acciones.cambiarOrden} />
           </div>
 
-          {/* Cards de productos */}
           {loading && <Spinner />}
 
           {!loading && error && (
