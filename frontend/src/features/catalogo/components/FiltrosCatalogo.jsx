@@ -13,7 +13,8 @@ function isRangeActive(range) {
 
 /**
  * Panel de filtros del catálogo: marca, las specs con `filter` en su definición
- * (checkbox o rango, en el orden del JSON) y precio.
+ * (checkbox o rango, en el orden del JSON) y precio. "Limpiar" aparece solo si hay algún filtro
+ * del panel activo: un parámetro de la URL que no es una spec de la categoría no cuenta.
  */
 export function FiltrosCatalogo({
   brands,
@@ -35,8 +36,11 @@ export function FiltrosCatalogo({
 
   const hasActiveFilters =
     selectedBrands.length > 0 ||
-    Object.values(selectedSpecs).some((values) => values.length > 0) ||
-    Object.values(specRanges).some(isRangeActive) ||
+    filterableSpecs.some(([key, definition]) =>
+      definition.filter === "range"
+        ? isRangeActive(specRanges[key])
+        : selectedSpecs[key]?.length > 0,
+    ) ||
     isRangeActive(priceRange);
 
   return (

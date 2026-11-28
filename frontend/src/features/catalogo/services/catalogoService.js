@@ -23,7 +23,22 @@ function isInRange(value, { min = null, max = null } = {}) {
 }
 
 /**
+ * Se queda solo con los filtros de specs que la categoría permite con ese tipo de filtro.
+ * Así un parámetro desconocido de la URL (ej. `utm_source`, `fbclid`) se ignora en lugar de filtrar.
+ * @param {Object<string, *>} filtros Filtros por clave de spec, ej. `{ connectivity: ["Inalámbrico"] }`.
+ * @param {Object<string, object>} definiciones Definiciones de specs de la categoría.
+ * @param {"checkbox" | "range"} tipo El `filter` que debe tener la definición.
+ * @returns {Object<string, *>} Un objeto nuevo con las claves válidas.
+ */
+function soloFiltrables(filtros, definiciones, tipo) {
+  return Object.fromEntries(
+    Object.entries(filtros).filter(([key]) => definiciones[key]?.filter === tipo),
+  );
+}
+
+/**
  * Obtiene una página de productos filtrados y ordenados, y el total de productos que cumplen los filtros.
+ * Los filtros de specs que no corresponden a la categoría se ignoran.
  * @param {object} [filters]
  * @param {string} [filters.category] Categoría (ej. "Mouses").
  * @param {string} [filters.sort] Uno de los `value` de OPCIONES_ORDEN.
@@ -43,18 +58,24 @@ export async function obtenerProductos({
   price,
   page = 1,
 } = {}) {
-  const data = await pedir(ENDPOINTS.productos);
+  const [data, definicionesPorCategoria] = await Promise.all([
+    pedir(ENDPOINTS.productos),
+    pedir(ENDPOINTS.categorias),
+  ]);
+  const definiciones = definicionesPorCategoria[category] ?? {};
+  const specsValidas = soloFiltrables(specs, definiciones, "checkbox");
+  const rangosValidos = soloFiltrables(ranges, definiciones, "range");
 
   const filtrados = data
     .filter((product) => !category || product.category === category)
     .filter((product) => !brands?.length || brands.includes(product.brand))
     .filter((product) =>
-      Object.entries(specs).every(
+      Object.entries(specsValidas).every(
         ([key, values]) => !values.length || values.includes(product.specs[key]),
       ),
     )
     .filter((product) =>
-      Object.entries(ranges).every(([key, range]) =>
+      Object.entries(rangosValidos).every(([key, range]) =>
         isInRange(product.specs[key], range),
       ),
     )
