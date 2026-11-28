@@ -7,7 +7,7 @@ export const URL_BASE = "/database";
 /**
  * Rutas de cada recurso, relativas a URL_BASE. Las de lectura apuntan a los archivos JSON; las de
  * escritura ya tienen la forma REST que tendrá la API (`/productos`, `/productos/:id`,
- * `/pedidos/:id/estado`, `/usuarios/:id/rol`).
+ * `/pedidos/:id/estado`, `/usuarios/:id/perfil`, `/usuarios/:id/rol`).
  */
 export const ENDPOINTS = {
   productos: "/productos.json",
@@ -20,7 +20,7 @@ export const ENDPOINTS = {
   crearPedido: "/pedidos",
   estadoPedido: (id) => `/pedidos/${id}/estado`,
   registrarUsuario: "/usuarios/registro",
-  usuario: (id) => `/usuarios/${id}`,
+  perfilUsuario: (id) => `/usuarios/${id}/perfil`,
   rolUsuario: (id) => `/usuarios/${id}/rol`,
   iniciarSesion: "/usuarios/inicio-sesion",
 };
