@@ -61,8 +61,13 @@ export function PanelCarrito() {
         aria-labelledby={idTitulo}
       >
         <div className="offcanvas-header border-bottom">
-          <h2 id={idTitulo} className="offcanvas-title fs-5">
-            Tu carrito {!vacio && <span className="text-secondary">({cantidad})</span>}
+          <h2 id={idTitulo} className="offcanvas-title fs-5 d-flex align-items-center gap-2">
+            Tu carrito
+            {!vacio && (
+              <span className="badge rounded-pill bg-primary-subtle text-primary-emphasis fw-semibold">
+                {cantidad} {cantidad === 1 ? "producto" : "productos"}
+              </span>
+            )}
           </h2>
           <button
             ref={botonCerrar}
@@ -76,15 +81,18 @@ export function PanelCarrito() {
         <div className="offcanvas-body d-flex flex-column">
           {vacio ? (
             <div className="m-auto text-center">
-              <i className="bi bi-cart3 fs-1 text-secondary" aria-hidden="true" />
-              <p className="text-secondary my-3">Tu carrito está vacío.</p>
+              <span className="panel-carrito-vacio-icono" aria-hidden="true">
+                <i className="bi bi-cart3" />
+              </span>
+              <p className="fw-semibold mt-3 mb-1">Tu carrito está vacío</p>
+              <p className="small text-secondary mb-3">Agregá productos desde el catálogo.</p>
               <Link to="/catalogo" className="btn btn-primary" onClick={cerrarPanel}>
                 Ver catálogo
               </Link>
             </div>
           ) : (
             <>
-              <ul className="list-unstyled mb-2">
+              <ul className="list-unstyled mb-3">
                 {items.map((item) => (
                   <ItemPanelCarrito
                     key={item.id}
@@ -97,10 +105,10 @@ export function PanelCarrito() {
               </ul>
               <button
                 type="button"
-                className="btn btn-sm btn-link text-danger align-self-start px-0"
+                className="btn btn-sm btn-outline-secondary panel-carrito-vaciar align-self-start"
                 onClick={() => setConfirmarVaciar(true)}
               >
-                <i className="bi bi-trash me-1" aria-hidden="true" />
+                <i className="bi bi-trash3 me-1" aria-hidden="true" />
                 Vaciar carrito
               </button>
             </>
@@ -108,19 +116,30 @@ export function PanelCarrito() {
         </div>
 
         {!vacio && (
-          <div className="border-top p-3">
+          <div className="panel-carrito-resumen">
             <div className="d-flex justify-content-between align-items-baseline mb-3">
-              <span className="text-secondary">Subtotal</span>
-              <span className="fs-5 fw-bold">{formatearPrecio(subtotal)}</span>
+              <span>
+                <span className="fw-semibold">Subtotal</span>
+                <span className="small text-secondary ms-1">
+                  ({cantidad} {cantidad === 1 ? "unidad" : "unidades"})
+                </span>
+              </span>
+              <span className="panel-carrito-total">{formatearPrecio(subtotal)}</span>
             </div>
-            {/* TODO: hoy /finalizar-compra muestra "Página en construcción" */}
             <Link
               to="/finalizar-compra"
-              className="btn btn-primary fw-semibold w-100"
+              className="btn btn-primary btn-lg fw-semibold w-100"
               onClick={cerrarPanel}
             >
-              Finalizar compra
+              Finalizar compra · {formatearPrecio(subtotal)}
             </Link>
+            <button
+              type="button"
+              className="btn btn-link btn-sm w-100 mt-1 panel-carrito-seguir"
+              onClick={cerrarPanel}
+            >
+              Seguir comprando
+            </button>
           </div>
         )}
       </aside>
