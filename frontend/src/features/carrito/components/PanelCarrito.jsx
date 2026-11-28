@@ -50,6 +50,16 @@ export function PanelCarrito() {
 
   if (!panelAbierto) return null;
 
+  /**
+   * Quita el producto y lleva el foco al botón de cerrar, porque el botón que se usó desaparece
+   * y, si no, el foco del teclado quedaría fuera del panel.
+   * @param {number} id
+   */
+  function quitarProducto(id) {
+    quitar(id);
+    botonCerrar.current?.focus();
+  }
+
   const vacio = items.length === 0;
 
   return createPortal(
@@ -101,7 +111,7 @@ export function PanelCarrito() {
                     key={item.id}
                     item={item}
                     onCambiarCantidad={cambiarCantidad}
-                    onQuitar={quitar}
+                    onQuitar={quitarProducto}
                     onIrAProducto={cerrarPanel}
                   />
                 ))}
@@ -155,6 +165,7 @@ export function PanelCarrito() {
         onConfirmar={() => {
           vaciar();
           setConfirmarVaciar(false);
+          botonCerrar.current?.focus();
         }}
         onCancelar={() => setConfirmarVaciar(false)}
       >

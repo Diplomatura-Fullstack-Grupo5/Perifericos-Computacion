@@ -34,7 +34,7 @@
   height: 5rem;
   padding: 0.375rem;
   border-radius: 0.75rem;
-  background-color: #f1f3f5;
+  background-color: var(--bs-secondary-bg);
   display: flex;
   align-items: center;
   justify-content: center;
