@@ -38,11 +38,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.15s ease;
-}
-
-.panel-carrito-miniatura:hover {
-  background-color: #e9ecef;
 }
 
 .panel-carrito-miniatura img {
@@ -78,58 +73,16 @@
   text-decoration: underline;
 }
 
-.panel-carrito-total-linea {
-  font-weight: 700;
-}
-
-/* Selector de cantidad en forma de píldora: − cantidad + */
-
-.panel-carrito-cantidad {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--bs-border-color);
-  border-radius: 50rem;
-  padding: 0.125rem;
-}
-
-.panel-carrito-cantidad span {
-  min-width: 2rem;
-  text-align: center;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.panel-carrito-cantidad button {
+/* Selector de cantidad: botones redondos del mismo ancho y número centrado entre ellos. */
+.panel-carrito-cantidad-boton {
   width: 2rem;
   height: 2rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--bs-body-color);
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+  padding: 0;
 }
 
-.panel-carrito-cantidad button:hover:not(:disabled) {
-  background-color: var(--bs-secondary-bg);
-}
-
-.panel-carrito-cantidad button:focus-visible {
-  outline: 2px solid var(--bs-primary);
-  outline-offset: 1px;
-}
-
-.panel-carrito-cantidad button:disabled {
-  opacity: 0.35;
-}
-
-/* Con una sola unidad, el botón de restar quita el producto. */
-.panel-carrito-cantidad .panel-carrito-cantidad-quitar:hover {
-  color: var(--bs-danger);
+.panel-carrito-cantidad-valor {
+  min-width: 2rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* "Quitar" gris que se pone rojo al pasar el mouse, con las variables del botón de Bootstrap. */
@@ -137,44 +90,16 @@
   --bs-btn-color: var(--bs-secondary-color);
   --bs-btn-hover-color: var(--bs-danger);
   --bs-btn-active-color: var(--bs-danger);
-  text-decoration: none;
 }
 
-.panel-carrito-vaciar {
-  border-radius: 50rem;
-  padding-inline: 0.875rem;
-}
-
-/* Resumen y botones de compra */
-
-.panel-carrito-resumen {
-  padding: 1rem;
-  border-top: 1px solid var(--bs-border-color);
-  background-color: var(--bs-tertiary-bg);
-}
-
-.panel-carrito-total {
-  font-size: 1.5rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
+/* "Seguir comprando" gris, menos llamativo que el botón principal. */
 .panel-carrito-seguir {
   --bs-btn-color: var(--bs-secondary-color);
   --bs-btn-hover-color: var(--bs-body-color);
-  text-decoration: none;
 }
 
-/* Carrito vacío */
-
+/* Carrito vacío: círculo con el ícono. */
 .panel-carrito-vacio-icono {
   width: 4.5rem;
   height: 4.5rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background-color: var(--bs-primary-bg-subtle);
-  color: var(--bs-primary);
-  font-size: 2rem;
 }

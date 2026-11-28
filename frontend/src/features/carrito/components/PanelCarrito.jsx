@@ -65,7 +65,7 @@ export function PanelCarrito() {
             Tu carrito
             {!vacio && (
               <span className="badge rounded-pill bg-primary-subtle text-primary-emphasis fw-semibold">
-                {cantidad} {cantidad === 1 ? "producto" : "productos"}
+                {items.length} {items.length === 1 ? "producto" : "productos"}
               </span>
             )}
           </h2>
@@ -81,7 +81,10 @@ export function PanelCarrito() {
         <div className="offcanvas-body d-flex flex-column">
           {vacio ? (
             <div className="m-auto text-center">
-              <span className="panel-carrito-vacio-icono" aria-hidden="true">
+              <span
+                className="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary fs-2 panel-carrito-vacio-icono"
+                aria-hidden="true"
+              >
                 <i className="bi bi-cart3" />
               </span>
               <p className="fw-semibold mt-3 mb-1">Tu carrito está vacío</p>
@@ -105,7 +108,7 @@ export function PanelCarrito() {
               </ul>
               <button
                 type="button"
-                className="btn btn-sm btn-outline-secondary panel-carrito-vaciar align-self-start"
+                className="btn btn-sm btn-outline-secondary rounded-pill px-3 align-self-start"
                 onClick={() => setConfirmarVaciar(true)}
               >
                 <i className="bi bi-trash3 me-1" aria-hidden="true" />
@@ -116,7 +119,7 @@ export function PanelCarrito() {
         </div>
 
         {!vacio && (
-          <div className="panel-carrito-resumen">
+          <div className="border-top p-3 bg-body-tertiary">
             <div className="d-flex justify-content-between align-items-baseline mb-3">
               <span>
                 <span className="fw-semibold">Subtotal</span>
@@ -124,7 +127,7 @@ export function PanelCarrito() {
                   ({cantidad} {cantidad === 1 ? "unidad" : "unidades"})
                 </span>
               </span>
-              <span className="panel-carrito-total">{formatearPrecio(subtotal)}</span>
+              <span className="fs-4 fw-bold">{formatearPrecio(subtotal)}</span>
             </div>
             <Link
               to="/finalizar-compra"
@@ -135,7 +138,7 @@ export function PanelCarrito() {
             </Link>
             <button
               type="button"
-              className="btn btn-link btn-sm w-100 mt-1 panel-carrito-seguir"
+              className="btn btn-link btn-sm w-100 mt-1 text-decoration-none panel-carrito-seguir"
               onClick={cerrarPanel}
             >
               Seguir comprando

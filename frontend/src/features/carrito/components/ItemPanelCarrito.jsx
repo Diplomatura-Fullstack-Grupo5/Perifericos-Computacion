@@ -4,8 +4,7 @@ import { formatearPrecio } from "../../../shared/utils/formatearPrecio";
 
 /**
  * Un producto dentro del panel del carrito: miniatura, nombre, total de la línea, selector de
- * cantidad y botón para quitarlo. Con una sola unidad, el botón de restar pasa a ser un tacho que
- * quita el producto.
+ * cantidad y botón para quitarlo.
  * @param {object} props
  * @param {import("../hooks/useCarrito").ItemCarrito} props.item
  * @param {(id: number, cantidad: number) => void} props.onCambiarCantidad
@@ -16,7 +15,6 @@ import { formatearPrecio } from "../../../shared/utils/formatearPrecio";
 export function ItemPanelCarrito({ item, onCambiarCantidad, onQuitar, onIrAProducto }) {
   const { id, name, price, image, stock, quantity } = item;
   const [imageFailed, setImageFailed] = useState(false);
-  const esUltimaUnidad = quantity <= 1;
   const llegoAlStock = quantity >= stock;
 
   return (
@@ -41,7 +39,7 @@ export function ItemPanelCarrito({ item, onCambiarCantidad, onQuitar, onIrAProdu
             {name}
           </Link>
           <div className="text-end flex-shrink-0">
-            <p className="panel-carrito-total-linea mb-0">{formatearPrecio(price * quantity)}</p>
+            <p className="fw-bold mb-0">{formatearPrecio(price * quantity)}</p>
             {quantity > 1 && (
               <p className="small text-secondary mb-0">
                 {quantity} × {formatearPrecio(price)}
@@ -51,21 +49,26 @@ export function ItemPanelCarrito({ item, onCambiarCantidad, onQuitar, onIrAProdu
         </div>
 
         <div className="d-flex justify-content-between align-items-center mt-2">
-          <div className="panel-carrito-cantidad" role="group" aria-label={`Cantidad de ${name}`}>
+          <div
+            className="d-inline-flex align-items-center border rounded-pill p-1"
+            role="group"
+            aria-label={`Cantidad de ${name}`}
+          >
             <button
               type="button"
-              className={esUltimaUnidad ? "panel-carrito-cantidad-quitar" : undefined}
-              aria-label={esUltimaUnidad ? `Quitar ${name} del carrito` : `Restar una unidad de ${name}`}
-              title={esUltimaUnidad ? "Quitar del carrito" : undefined}
-              onClick={() =>
-                esUltimaUnidad ? onQuitar(id) : onCambiarCantidad(id, quantity - 1)
-              }
+              className="btn btn-sm btn-outline-secondary border-0 rounded-circle panel-carrito-cantidad-boton"
+              aria-label={`Restar una unidad de ${name}`}
+              disabled={quantity <= 1}
+              onClick={() => onCambiarCantidad(id, quantity - 1)}
             >
-              <i className={`bi ${esUltimaUnidad ? "bi-trash3" : "bi-dash"}`} aria-hidden="true" />
+              <i className="bi bi-dash" aria-hidden="true" />
             </button>
-            <span aria-live="polite">{quantity}</span>
+            <span className="fw-semibold text-center panel-carrito-cantidad-valor" aria-live="polite">
+              {quantity}
+            </span>
             <button
               type="button"
+              className="btn btn-sm btn-outline-secondary border-0 rounded-circle panel-carrito-cantidad-boton"
               aria-label={`Sumar una unidad de ${name}`}
               disabled={llegoAlStock}
               onClick={() => onCambiarCantidad(id, quantity + 1)}
@@ -76,7 +79,7 @@ export function ItemPanelCarrito({ item, onCambiarCantidad, onQuitar, onIrAProdu
 
           <button
             type="button"
-            className="btn btn-sm btn-link panel-carrito-quitar"
+            className="btn btn-sm btn-link text-decoration-none panel-carrito-quitar"
             aria-label={`Quitar ${name} del carrito`}
             onClick={() => onQuitar(id)}
           >
