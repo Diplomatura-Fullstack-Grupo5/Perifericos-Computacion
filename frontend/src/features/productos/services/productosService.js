@@ -151,7 +151,7 @@ async function validarProducto(producto) {
  */
 export async function crearProducto(producto) {
   await validarProducto(producto);
-  return enviar(ENDPOINTS.crearProducto, { ...producto, sold: 0 });
+  return enviar(ENDPOINTS.crearProducto, producto);
 }
 
 /**
