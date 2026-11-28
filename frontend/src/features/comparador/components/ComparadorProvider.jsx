@@ -80,6 +80,15 @@ export function ComparadorProvider({ children }) {
     setSeleccion([]);
   }
 
+  /**
+   * Reemplaza la selección por los productos que siguen siendo comparables, con su categoría
+   * actual. Sirve para descartar los que se borraron o cambiaron de categoría desde que se eligieron.
+   * @param {{id: number, category: string}[]} productos Productos actuales, en el orden de la selección.
+   */
+  function sincronizar(productos) {
+    setSeleccion(productos.map(({ id, category }) => ({ id, category })));
+  }
+
   const valor = {
     seleccion,
     cantidad: seleccion.length,
@@ -89,6 +98,7 @@ export function ComparadorProvider({ children }) {
     alternar,
     quitar,
     vaciar,
+    sincronizar,
   };
 
   return <ComparadorContext value={valor}>{children}</ComparadorContext>;
