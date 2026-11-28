@@ -18,9 +18,9 @@ diferencias y el mejor valor. Cualquier decisión de modelo de datos o de UI deb
 
 Sitio público (clientes):
 
-- Catálogo con búsqueda y filtros por categoría, marca, precio y especificaciones. Los filtros de
+- Catálogo con filtros por categoría, marca, precio y especificaciones. Los filtros de
   especificaciones se generan a partir de las specs de la categoría.
-- Ficha de producto con galería, precio, stock y tabla de especificaciones.
+- Ficha de producto con imagen, precio, stock y tabla de especificaciones.
 - Comparador de hasta 4 productos **de la misma categoría**: marca las specs que difieren y el mejor
   valor de cada una según su regla (mayor es mejor o menor es mejor).
 - Carrito y confirmación de pedido.
@@ -30,7 +30,8 @@ Panel de administración:
 
 - Dashboard: TPV, TPN, ticket promedio, ventas por categoría y medio de pago, más vendidos y
   alertas de stock bajo.
-- ABM de productos con sus especificaciones, categorías y marcas.
+- ABM de productos con sus especificaciones.
+- ABM de marcas (pendiente: hoy se editan a mano en `marcas.json`).
 - Gestión de pedidos y cambio de estado.
 - Gestión de usuarios y roles (`cliente` / `administrador`).
 
@@ -46,7 +47,8 @@ Panel de administración:
 - `database/`: JSON con datos de práctica que hoy hacen de API (ver "Datos de práctica").
 - `backend/`: API REST en Node.js + Express (todavía sin código).
 - Base de datos relacional PostgreSQL, accedida con `pg` mediante un único `Pool` compartido.
-- Autenticación con JWT; contraseñas hasheadas con bcrypt.
+- Autenticación con JWT; contraseñas hasheadas con bcrypt. El mock de `database/` usa scrypt de
+  `node:crypto` solo para no sumar dependencias mientras no hay backend: no copiarlo al backend.
 
 ## Arquitectura
 
@@ -102,11 +104,12 @@ src/
 │       ├── pages/        # una página por ruta (<Nombre>Page.jsx)
 │       ├── services/     # <feature>Service.js: obtiene datos usando api/cliente.js
 │       ├── hooks/        # hooks propios, si hacen falta (useComparador, useCarrito…)
+│       ├── utils/        # funciones puras propias, si hacen falta (armarFilasComparacion…)
 │       └── index.js      # lo que la feature expone hacia afuera (sus páginas y lo que usan otras)
 ├── shared/               # lo genérico: no conoce ninguna feature
 │   ├── components/       # atoms (Spinner, Boton…), molecules (MensajeVacio…), organisms (Navbar…)
-│   ├── hooks/            # useFetch, useLocalStorage…
-│   └── utils/            # formatearPrecio, formatearValorSpec…
+│   ├── hooks/            # useLocalStorage, useFiltrosUrl…
+│   └── utils/            # formatearPrecio, formatearValorSpec, mensajeDeError…
 ├── assets/
 └── index.css             # estilos globales
 ```
@@ -152,12 +155,21 @@ Mientras no hay backend, `database/*.json` hace de API. El plugin `servirDatabas
 exista la API real, se cambia `URL_BASE` en `api/endpoints.js` y la lógica que hoy simula al
 servidor dentro de los services (filtrar, ordenar, calcular opciones de filtro) pasa al backend.
 
-Escrituras: `enviar(endpoint, datos, metodo)` de `api/cliente.js` manda `POST`, `PUT` o `DELETE`, y
-`servirDatabase()` los simula sobre las colecciones de `COLECCIONES_EDITABLES` (hoy `productos`):
-`POST /database/productos` agrega con el id siguiente, `PUT /database/productos/:id` modifica y
-`DELETE /database/productos/:id` borra, **escribiendo el archivo JSON**. Las reglas de negocio
-(validar, valores iniciales) van en el service de la feature, no en `vite.config.js`. Los datos
-que se cargan probando no se commitean: descartarlos con `git checkout database/`.
+Escrituras: `enviar(endpoint, datos, metodo)` de `api/cliente.js` manda `POST`, `PUT`, `PATCH` o
+`DELETE`, y `servirDatabase()` los simula sobre las colecciones de `COLECCIONES_EDITABLES` (hoy
+`productos`, `pedidos` y `usuarios`), **escribiendo el archivo JSON**:
+
+- `POST /database/<coleccion>` agrega con el id siguiente.
+- `PUT /database/<coleccion>/:id` modifica los campos enviados (los demás se conservan).
+- `PATCH /database/<coleccion>/:id/<accion>` modifica solo los campos enviados, para las acciones
+  puntuales de la API (`PATCH /pedidos/:id/estado`, `PATCH /usuarios/:id/rol`).
+- `DELETE /database/<coleccion>/:id` borra.
+
+El registro (`POST /database/usuarios/registro`) y el inicio de sesión
+(`POST /database/usuarios/inicio-sesion`) tienen su propio middleware (`servirUsuarios()`), que
+valida los datos y guarda o compara la contraseña hasheada. Las reglas de negocio (validar, valores
+iniciales) van en el service de la feature, no en `vite.config.js`. Los datos que se cargan probando
+no se commitean: descartarlos con `git checkout database/`.
 
 - `productos.json`: lista plana de productos. `specs` guarda solo **clave → valor**
   (`{ "weight_g": 60, "connectivity": "Inalámbrico" }`): números como números, la unidad va en el

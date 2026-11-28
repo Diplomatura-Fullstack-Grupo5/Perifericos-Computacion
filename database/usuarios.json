@@ -182,5 +182,21 @@
     "passwordHash": "scrypt$8670c33ccb6ccf9ddf6aeef0c3b97d41$82de0f854dc09bd149d7cd2d4ab9c4a7ed5a303d6ffe1ce566dc028f9b147ab001b0a27cd413f36de780391da7f056d7081b85569e5467302805f27139424391",
     "role": "cliente",
     "createdAt": "2026-11-06T10:28:00.818Z"
+  },
+  {
+    "id": 24,
+    "name": "Admin Prueba",
+    "email": "admin@puntotech.com.ar",
+    "passwordHash": "scrypt$387f80d89d3c836d2a4d567c9fb3d3a3$993f353a13714079655c4d648febf13dcbdb1fb6d1427a5480cb95e5b2d11a06e27c4685f0d917f12d360cf99d29289cd3074d892123a207aa924283c3e1d11e",
+    "role": "administrador",
+    "createdAt": "2026-11-28T12:00:00.000Z"
+  },
+  {
+    "id": 25,
+    "name": "Cliente Prueba",
+    "email": "cliente@puntotech.com.ar",
+    "passwordHash": "scrypt$11514f9a2bc2a1eb85988e0b645fbae7$769a3eb03a7d2e4b7c22f7aaf88a56428978303baa9f87cbc9cc6a4bb19e74ad8bf6d0c185e410407e8a2546ce2dbe1f433807c0bb8fe755a4cba3a02c775ce3",
+    "role": "cliente",
+    "createdAt": "2026-11-28T12:00:00.000Z"
   }
 ]
