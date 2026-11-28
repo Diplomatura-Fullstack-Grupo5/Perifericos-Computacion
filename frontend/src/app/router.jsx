@@ -5,6 +5,7 @@ import { InicioPage } from "../features/inicio";
 import { CatalogoPage, obtenerCategorias } from "../features/catalogo";
 import { InicioSesionPage, MiCuentaPage, RegistroPage } from "../features/auth";
 import { MensajeVacio } from "../shared/components/molecules/MensajeVacio";
+import { PaginaError } from "../shared/components/molecules/PaginaError";
 import { Spinner } from "../shared/components/atoms/Spinner";
 import { Legales } from "../features/legal";
 import { ComparadorPage } from "../features/comparador";
@@ -73,45 +74,55 @@ async function cargarLayoutPublico() {
  */
 const PAGINAS_EN_CONSTRUCCION = ["mis-pedidos"];
 
-/** Rutas de la aplicación. Cada página de una feature se agrega como hija del layout que le corresponde. */
+/**
+ * Rutas de la aplicación. Cada página de una feature se agrega como hija del layout que le corresponde.
+ * Las páginas van dentro de una ruta sin `path` con `errorElement`, para que un error se muestre
+ * dentro del layout (con su barra y pie); el `errorElement` de cada raíz cubre los errores del layout.
+ */
 export const router = createBrowserRouter([
   {
     id: "publico",
     path: "/",
     element: <LayoutPublico />,
+    errorElement: <PaginaError />,
     loader: cargarLayoutPublico,
     hydrateFallbackElement: <Spinner />,
     // Las categorías no cambian al navegar: sin esto se volverían a pedir con cada filtro del catálogo.
     shouldRevalidate: () => false,
     children: [
-      { index: true, element: <InicioPage /> },
-      { path: "catalogo", element: <CatalogoPage /> },
-      { path: "producto/:id", element: <ProductoPage /> },
-      { path: "comparador", element: <ComparadorPage /> },
-      { path: "finalizar-compra", element: <FinalizarCompraPage /> },
-      { path: "legales", element: <Legales /> },
-      { path: "nosotros", element: <NosotrosPage /> },
-      { path: "contacto", element: <ContactoPage /> },
       {
-        path: "mi-cuenta",
-        element: <MiCuentaPage />,
-        loader: protegerCuentaCliente,
+        errorElement: <PaginaError />,
+        children: [
+          { index: true, element: <InicioPage /> },
+          { path: "catalogo", element: <CatalogoPage /> },
+          { path: "producto/:id", element: <ProductoPage /> },
+          { path: "comparador", element: <ComparadorPage /> },
+          { path: "finalizar-compra", element: <FinalizarCompraPage /> },
+          { path: "legales", element: <Legales /> },
+          { path: "nosotros", element: <NosotrosPage /> },
+          { path: "contacto", element: <ContactoPage /> },
+          {
+            path: "mi-cuenta",
+            element: <MiCuentaPage />,
+            loader: protegerCuentaCliente,
+          },
+          ...PAGINAS_EN_CONSTRUCCION.map((path) => ({
+            path,
+            element: <MensajeVacio>Página en construcción.</MensajeVacio>,
+          })),
+          {
+            path: "iniciar-sesion",
+            element: <InicioSesionPage />,
+            loader: redirigirSiHaySesion,
+          },
+          {
+            path: "registrarse",
+            element: <RegistroPage />,
+            loader: redirigirSiHaySesion,
+          },
+          { path: "*", element: <MensajeVacio>Página no encontrada.</MensajeVacio> },
+        ],
       },
-      ...PAGINAS_EN_CONSTRUCCION.map((path) => ({
-        path,
-        element: <MensajeVacio>Página en construcción.</MensajeVacio>,
-      })),
-      {
-        path: "iniciar-sesion",
-        element: <InicioSesionPage />,
-        loader: redirigirSiHaySesion,
-      },
-      {
-        path: "registrarse",
-        element: <RegistroPage />,
-        loader: redirigirSiHaySesion,
-      },
-      { path: "*", element: <MensajeVacio>Página no encontrada.</MensajeVacio> },
     ],
   },
   {
@@ -119,15 +130,21 @@ export const router = createBrowserRouter([
     // y sus páginas llevan el prefijo `Admin`.
     path: "/admin",
     element: <LayoutPrivado />,
+    errorElement: <PaginaError />,
     loader: protegerRutaAdmin,
     children: [
-      { index: true, element: <AdminDashboardPage /> },
-      { path: "productos", element: <AdminProductosPage /> },
-      { path: "productos/nuevo", element: <AdminFormularioProductoPage /> },
-      { path: "productos/:id/editar", element: <AdminFormularioProductoPage /> },
-      { path: "pedidos", element: <AdminPedidosPage /> },
-      { path: "usuarios", element: <AdminUsuariosPage /> },
-      { path: "*", element: <MensajeVacio>Página no encontrada.</MensajeVacio> },
+      {
+        errorElement: <PaginaError />,
+        children: [
+          { index: true, element: <AdminDashboardPage /> },
+          { path: "productos", element: <AdminProductosPage /> },
+          { path: "productos/nuevo", element: <AdminFormularioProductoPage /> },
+          { path: "productos/:id/editar", element: <AdminFormularioProductoPage /> },
+          { path: "pedidos", element: <AdminPedidosPage /> },
+          { path: "usuarios", element: <AdminUsuariosPage /> },
+          { path: "*", element: <MensajeVacio>Página no encontrada.</MensajeVacio> },
+        ],
+      },
     ],
   },
 ]);
