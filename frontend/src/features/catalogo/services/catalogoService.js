@@ -1,5 +1,6 @@
 import { pedir } from "../../../api/cliente";
 import { ENDPOINTS } from "../../../api/endpoints";
+import { esRangoInvalido } from "../utils/esRangoInvalido";
 
 export const OPCIONES_ORDEN = [
   { value: "price_asc", label: "Menor precio" },
@@ -13,17 +14,35 @@ export const PRODUCTOS_POR_PAGINA = 12;
 /**
  * Indica si un valor está dentro del rango. Un límite en null no restringe.
  * Si el valor es null (ej. batería de un auricular con cable), solo pasa cuando no hay límites.
+ * Un rango inválido (mínimo mayor que el máximo) no se aplica: el usuario lo está corrigiendo y
+ * se le avisa junto al filtro, así que se siguen mostrando los productos en lugar de 0 resultados.
  * @param {number | null} value
  * @param {{ min?: number | null, max?: number | null }} [range]
  * @returns {boolean}
  */
 function isInRange(value, { min = null, max = null } = {}) {
+  if (esRangoInvalido({ min, max })) return true;
   if (value === null || value === undefined) return min === null && max === null;
   return (min === null || value >= min) && (max === null || value <= max);
 }
 
 /**
+ * Se queda solo con los filtros de specs que la categoría permite con ese tipo de filtro.
+ * Así un parámetro desconocido de la URL (ej. `utm_source`, `fbclid`) se ignora en lugar de filtrar.
+ * @param {Object<string, *>} filtros Filtros por clave de spec, ej. `{ connectivity: ["Inalámbrico"] }`.
+ * @param {Object<string, object>} definiciones Definiciones de specs de la categoría.
+ * @param {"checkbox" | "range"} tipo El `filter` que debe tener la definición.
+ * @returns {Object<string, *>} Un objeto nuevo con las claves válidas.
+ */
+function soloFiltrables(filtros, definiciones, tipo) {
+  return Object.fromEntries(
+    Object.entries(filtros).filter(([key]) => definiciones[key]?.filter === tipo),
+  );
+}
+
+/**
  * Obtiene una página de productos filtrados y ordenados, y el total de productos que cumplen los filtros.
+ * Los filtros de specs que no corresponden a la categoría se ignoran.
  * @param {object} [filters]
  * @param {string} [filters.category] Categoría (ej. "Mouses").
  * @param {string} [filters.sort] Uno de los `value` de OPCIONES_ORDEN.
@@ -43,18 +62,24 @@ export async function obtenerProductos({
   price,
   page = 1,
 } = {}) {
-  const data = await pedir(ENDPOINTS.productos);
+  const [data, definicionesPorCategoria] = await Promise.all([
+    pedir(ENDPOINTS.productos),
+    pedir(ENDPOINTS.categorias),
+  ]);
+  const definiciones = definicionesPorCategoria[category] ?? {};
+  const specsValidas = soloFiltrables(specs, definiciones, "checkbox");
+  const rangosValidos = soloFiltrables(ranges, definiciones, "range");
 
   const filtrados = data
     .filter((product) => !category || product.category === category)
     .filter((product) => !brands?.length || brands.includes(product.brand))
     .filter((product) =>
-      Object.entries(specs).every(
+      Object.entries(specsValidas).every(
         ([key, values]) => !values.length || values.includes(product.specs[key]),
       ),
     )
     .filter((product) =>
-      Object.entries(ranges).every(([key, range]) =>
+      Object.entries(rangosValidos).every(([key, range]) =>
         isInRange(product.specs[key], range),
       ),
     )
@@ -83,32 +108,45 @@ export async function obtenerProductos({
 
 //! Agregar un brand en productos, implica agregarlo aca tambien. Replantear en backend
 /**
- * Obtiene las marcas que tienen productos en la categoría.
+ * Obtiene las marcas de todas las categorías. Simula `GET /api/marcas`.
+ * Las usan también el ABM de productos (feature productos).
+ * @returns {Promise<Object<string, string[]>>} Ej. `{ Mouses: ["Logitech", "Razer"] }`
+ */
+export async function obtenerMarcasPorCategoria() {
+  return pedir(ENDPOINTS.marcas);
+}
+
+/**
+ * Obtiene las marcas que tienen productos en la categoría. Simula `GET /api/marcas?categoria=`.
  * @param {object} [params]
  * @param {string} [params.category] Categoría (ej. "Mouses").
  * @returns {Promise<string[]>}
  */
 export async function obtenerMarcas({ category } = {}) {
-  const data = await pedir(ENDPOINTS.marcas);
+  const data = await obtenerMarcasPorCategoria();
   return data[category] ?? [];
 }
 
 /**
- * Obtiene los nombres de las categorías, en el orden de categorias.json.
- * Simula `GET /api/categorias`.
- * @returns {Promise<string[]>}
- */
-export async function obtenerCategorias() {
-  const data = await pedir(ENDPOINTS.categorias);
-  return Object.keys(data);
-}
-
-/**
- * Obtiene las definiciones de specs de todas las categorías (etiqueta, unidad, featured, rule, filter).
- * @returns {Promise<Object<string, object>>} Ej. `{ Mouses: { weight_g: { label: "Peso", unit: "g", ... } } }`
+ * Obtiene las definiciones de specs de todas las categorías (etiqueta, tipo, unidad, featured,
+ * rule, filter), con las categorías en el orden de categorias.json. Simula `GET /api/categorias`.
+ * Las usan también el layout público, la ficha y el ABM de productos.
+ * @returns {Promise<Object<string, Object<string, object>>>}
+ *   Ej. `{ Mouses: { weight_g: { label: "Peso", type: "number", unit: "g", ... } } }`
  */
 export async function obtenerDefinicionesSpecs() {
   return pedir(ENDPOINTS.categorias);
+}
+
+/**
+ * Obtiene las definiciones de specs de una categoría. Simula `GET /api/categorias/:categoria/specs`.
+ * La usa el comparador.
+ * @param {string} category Categoría (ej. "Mouses").
+ * @returns {Promise<Object<string, object>>} Objeto vacío si la categoría no existe.
+ */
+export async function obtenerDefinicionesCategoria(category) {
+  const data = await obtenerDefinicionesSpecs();
+  return data[category] ?? {};
 }
 
 /**

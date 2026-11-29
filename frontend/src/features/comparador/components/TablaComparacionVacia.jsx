@@ -14,7 +14,7 @@ export function TablaComparacionVacia() {
   const filas = Array.from({ length: FILAS_DE_RELLENO }, (_, i) => i);
 
   return (
-    <div className="table-responsive border rounded-3 bg-white">
+    <div className="table-responsive border rounded-3 bg-body">
       <table
         className="table mb-0 align-middle tabla-comparacion"
         style={{ minWidth: `${10 + COLUMNAS * 12}rem` }}

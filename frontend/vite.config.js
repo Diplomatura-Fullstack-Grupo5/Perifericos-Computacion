@@ -132,9 +132,11 @@ function inicializarSecuencias() {
  * concurrentes dentro del proceso local.
  *
  * Contrato para el backend: el servidor asigna los ids, cada endpoint permite solo sus campos y
- * las validaciones no deben confiar en el frontend. El registro de usuarios solo pasa por su
- * endpoint específico; el userId de un pedido debe salir de la sesión autenticada. El PUT simulado
- * de productos mezcla los campos enviados y conserva `sold`, que no se edita desde el ABM.
+ * las validaciones no deben confiar en el frontend. `ESTADOS_PEDIDO` y `ROLES_USUARIO` deben
+ * mantenerse alineados con las listas equivalentes de los services de pedidos y usuarios. El
+ * registro de usuarios solo pasa por su endpoint específico; el userId de un pedido y el id del
+ * usuario en la actualización de perfil deben salir de la sesión autenticada. El PUT simulado de
+ * productos mezcla los campos enviados y conserva `sold`, que no se edita desde el ABM.
  * @param {import('node:http').IncomingMessage} req
  * @param {import('node:http').ServerResponse} res
  */
@@ -264,6 +266,11 @@ async function escribirColeccion(req, res) {
   return responder(res, 405, { message: 'Método no permitido.' })
 }
 
+/**
+ * Valida los campos de perfil aceptados por el PATCH de usuarios.
+ * @param {object} datos Datos del perfil recibidos en la solicitud.
+ * @returns {boolean} Si los campos y sus valores cumplen las reglas del perfil.
+ */
 function validarPerfil(datos) {
   const direccion = datos.shippingAddress
   const camposDireccion = ['street', 'city', 'province', 'postalCode']
@@ -283,6 +290,11 @@ function validarPerfil(datos) {
   )
 }
 
+/**
+ * Construye la representación pública del usuario, omitiendo datos sensibles como `passwordHash`.
+ * @param {object} usuario Usuario almacenado en la colección local.
+ * @returns {object} Datos del usuario aptos para devolver al cliente.
+ */
 function usuarioPublico(usuario) {
   return {
     id: usuario.id,

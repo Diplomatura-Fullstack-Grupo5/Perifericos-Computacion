@@ -1,2 +1,6 @@
 export { CatalogoPage } from "./pages/CatalogoPage";
-export { obtenerCategorias } from "./services/catalogoService";
+export {
+  obtenerDefinicionesSpecs,
+  obtenerDefinicionesCategoria,
+  obtenerMarcasPorCategoria,
+} from "./services/catalogoService";

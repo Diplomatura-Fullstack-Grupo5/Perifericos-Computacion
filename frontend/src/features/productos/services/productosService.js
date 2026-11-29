@@ -1,11 +1,35 @@
 import { enviar, pedir } from "../../../api/cliente";
 import { ENDPOINTS } from "../../../api/endpoints";
+import { obtenerDefinicionesSpecs, obtenerMarcasPorCategoria } from "../../catalogo";
+
+/** Categorías, definiciones de specs y marcas son del catálogo: las páginas de productos las piden por acá. */
+export { obtenerDefinicionesSpecs, obtenerMarcasPorCategoria };
 
 /** Cantidad de productos por página del listado del panel. */
 export const PRODUCTOS_POR_PAGINA_PANEL = 20;
 
 /** Con esta cantidad de unidades o menos, el stock de un producto se considera bajo. */
 export const LIMITE_STOCK_BAJO = 5;
+
+/** Cantidad mínima de letras para empezar a sugerir productos. */
+export const MINIMO_LETRAS_BUSQUEDA = 3;
+
+/** Cantidad máxima de sugerencias. */
+export const LIMITE_SUGERENCIAS = 6;
+
+/**
+ * Pasa un texto a minúsculas y le saca las tildes y la diéresis, para comparar sin que importen
+ * (ej. "Áuriculares Güemes" → "auriculares guemes"). La ñ se conserva.
+ * @param {string} texto
+ * @returns {string}
+ */
+function normalizarTexto(texto) {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/([aeiou])[\u0301\u0308]/g, "$1")
+    .normalize("NFC");
+}
 
 /**
  * Obtiene una página de los productos del panel que coinciden con la búsqueda (por nombre o marca)
@@ -45,6 +69,38 @@ export async function obtenerProductos({ busqueda = "", category = "", sort = ""
 }
 
 /**
+ * Obtiene las sugerencias del buscador del Navbar. Simula `GET /api/productos?busqueda=&limite=`.
+ * Cada palabra tiene que aparecer en el nombre, la marca o la categoría, sin importar mayúsculas
+ * ni tildes (así "teclado logitech" encuentra los teclados Logitech). Primero van los productos
+ * cuyo nombre empieza con lo buscado y, después, los más vendidos.
+ * Con menos de `MINIMO_LETRAS_BUSQUEDA` letras no pide nada y devuelve una lista vacía.
+ * @param {string} busqueda Texto escrito por el usuario.
+ * @param {number} [limite] Cantidad máxima de sugerencias.
+ * @returns {Promise<{ id: number, name: string, brand: string, price: number, image?: string }[]>}
+ */
+export async function obtenerSugerencias(busqueda, limite = LIMITE_SUGERENCIAS) {
+  const texto = normalizarTexto(busqueda.trim());
+  if (texto.length < MINIMO_LETRAS_BUSQUEDA) return [];
+
+  const data = await pedir(ENDPOINTS.productos);
+  const palabras = texto.split(/\s+/);
+
+  return data
+    .map((producto) => ({ producto, nombre: normalizarTexto(producto.name) }))
+    .filter(({ producto, nombre }) => {
+      const donde = `${nombre} ${normalizarTexto(producto.brand)} ${normalizarTexto(producto.category)}`;
+      return palabras.every((palabra) => donde.includes(palabra));
+    })
+    .sort((a, b) => {
+      const empiezaA = a.nombre.startsWith(texto) ? 0 : 1;
+      const empiezaB = b.nombre.startsWith(texto) ? 0 : 1;
+      return empiezaA - empiezaB || (b.producto.sold ?? 0) - (a.producto.sold ?? 0);
+    })
+    .slice(0, limite)
+    .map(({ producto: { id, name, brand, price, image } }) => ({ id, name, brand, price, image }));
+}
+
+/**
  * Obtiene un producto por su id. Simula `GET /api/productos/:id`.
  * @param {number | string} id Id del producto (puede venir como texto desde la URL).
  * @returns {Promise<object | null>} El producto, o `null` si no existe.
@@ -54,23 +110,6 @@ export async function obtenerProducto(id) {
   return data.find((product) => product.id === Number(id)) ?? null;
 }
 
-/**
- * Obtiene las definiciones de specs de todas las categorías (etiqueta, tipo, unidad…).
- * Las claves del objeto son los nombres de las categorías, en su orden.
- * @returns {Promise<Object<string, Object<string, object>>>}
- *   Ej. `{ Mouses: { weight_g: { label: "Peso", type: "number", unit: "g" } } }`
- */
-export async function obtenerDefinicionesSpecs() {
-  return pedir(ENDPOINTS.categorias);
-}
-
-/**
- * Obtiene las marcas de cada categoría. Simula `GET /api/marcas`.
- * @returns {Promise<Object<string, string[]>>} Ej. `{ Mouses: ["Logitech", "Razer"] }`
- */
-export async function obtenerMarcas() {
-  return pedir(ENDPOINTS.marcas);
-}
 
 /**
  * Obtiene, por categoría y spec, los valores de texto que ya usan los productos, para sugerirlos
@@ -106,7 +145,7 @@ export async function obtenerValoresSpecs() {
 async function validarProducto(producto) {
   const [definiciones, marcas] = await Promise.all([
     obtenerDefinicionesSpecs(),
-    obtenerMarcas(),
+    obtenerMarcasPorCategoria(),
   ]);
   const definicionesCategoria = definiciones[producto.category];
 

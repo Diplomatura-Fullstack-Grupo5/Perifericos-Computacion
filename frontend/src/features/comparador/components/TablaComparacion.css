@@ -12,21 +12,25 @@
   padding: 0.65rem 0.9rem;
 }
 
+/* Bootstrap pinta cada celda de .table con var(--bs-table-bg) (y el texto con var(--bs-table-color))
+   desde un selector más específico que estas clases: se cambian esas variables en la celda en lugar
+   de pisar background y color. */
+
 /* Primera columna fija: al hacer scroll horizontal en pantallas chicas, las etiquetas quedan a la vista */
 .tabla-comparacion-spec {
+  --bs-table-bg: var(--bs-tertiary-bg);
   position: sticky;
   left: 0;
   z-index: 3;
   width: 10rem;
-  background: var(--bs-tertiary-bg) !important;
   font-weight: 600;
 }
 
 .tabla-comparacion-producto {
+  --bs-table-bg: var(--bs-tertiary-bg);
   position: relative;
   text-align: center;
   vertical-align: top;
-  background: var(--bs-tertiary-bg) !important;
 }
 
 .tabla-comparacion-quitar {
@@ -88,12 +92,12 @@
   vertical-align: middle;
 }
 
-.tabla-comparacion-difiere {
-  border-left: 3px solid var(--bs-warning) !important;
+.tabla-comparacion td.tabla-comparacion-difiere {
+  border-left: 3px solid var(--bs-warning);
 }
 
 .tabla-comparacion-mejor {
-  background: var(--bs-success-bg-subtle) !important;
-  color: var(--bs-success-text-emphasis) !important;
+  --bs-table-bg: var(--bs-success-bg-subtle);
+  --bs-table-color: var(--bs-success-text-emphasis);
   font-weight: 700;
 }

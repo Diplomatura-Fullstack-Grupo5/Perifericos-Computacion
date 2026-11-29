@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router";
-import "./Legales.css";
+import "./LegalesPage.css";
 
 const ULTIMA_ACTUALIZACION = "noviembre de 2026";
 const EMAIL_CONTACTO = "contacto@puntotech.com.ar";
@@ -17,7 +17,7 @@ const SECCIONES = [
  * Si la URL trae un ancla (#terminos, etc.), hace scroll a esa sección.
  * @returns {JSX.Element}
  */
-export function Legales() {
+export function LegalesPage() {
   const { hash } = useLocation();
 
   // React Router no hace scroll a los anclas (#terminos, etc.) por sí solo.
@@ -56,7 +56,6 @@ export function Legales() {
         ))}
       </nav>
 
-      {/* ---------------------------------------------------------------- */}
       <section id="terminos" className="legales__seccion">
         <h2>Términos y condiciones</h2>
 
@@ -116,7 +115,6 @@ export function Legales() {
         </p>
       </section>
 
-      {/* ---------------------------------------------------------------- */}
       <section id="privacidad" className="legales__seccion">
         <h2>Política de privacidad</h2>
 
@@ -149,7 +147,6 @@ export function Legales() {
         </p>
       </section>
 
-      {/* ---------------------------------------------------------------- */}
       <section id="devoluciones" className="legales__seccion">
         <h2>Cambios, devoluciones y garantía</h2>
 
@@ -175,7 +172,6 @@ export function Legales() {
         </ul>
       </section>
 
-      {/* ---------------------------------------------------------------- */}
       <section id="arrepentimiento" className="legales__seccion">
         <h2>Botón de arrepentimiento</h2>
         <p>

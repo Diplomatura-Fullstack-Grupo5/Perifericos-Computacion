@@ -11,12 +11,13 @@ const PRODUCTOS = [
 const FILAS = [
   { spec: "DPI máximo", valores: ["32.000", "26.000", "26.000"], mejor: 0 },
   { spec: "Peso", valores: ["60 g", "53 g", "101 g"], mejor: 1 },
-  { spec: "Tasa de sondeo", valores: ["1.000 Hz", "1.000 Hz", "1.000 Hz"] },
+  { spec: "Botones programables", valores: ["5", "6", "11"], mejor: 2 },
 ];
 
 /**
  * Ilustración estática de cómo funciona el comparador, para el hero de la página de inicio.
- * Los datos son fijos: la comparación real está en la feature comparador.
+ * Los datos son fijos (copiados de productos.json): la comparación real está en la feature comparador.
+ * @returns {JSX.Element}
  */
 export function VistaPreviaComparador() {
   return (
@@ -72,7 +73,7 @@ export function VistaPreviaComparador() {
                         .filter(Boolean)
                         .join(" ");
                       return (
-                        <td key={i} className={clases}>
+                        <td key={PRODUCTOS[i].nombre} className={clases}>
                           {valor}
                           {esMejor && " ★"}
                         </td>

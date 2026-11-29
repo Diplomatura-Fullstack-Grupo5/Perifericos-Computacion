@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link, useRouteLoaderData } from "react-router";
 import { TarjetaProducto } from "../components/TarjetaProducto";
 import { FiltrosCatalogo } from "../components/FiltrosCatalogo";
 import { SelectorOrden } from "../components/SelectorOrden";
@@ -8,13 +9,18 @@ import {
   obtenerProductos,
   obtenerMarcas,
   obtenerOpcionesSpecs,
-  obtenerDefinicionesSpecs,
 } from "../services/catalogoService";
 import { leerFiltros, useFiltrosCatalogo } from "../hooks/useFiltrosCatalogo";
 import { Spinner } from "../../../shared/components/atoms/Spinner";
 import { MensajeVacio } from "../../../shared/components/molecules/MensajeVacio";
 
+/**
+ * Catálogo de una categoría con filtros, orden y paginación guardados en la URL.
+ * Avisa si la categoría no existe o si la página pedida queda fuera de los resultados.
+ * @returns {JSX.Element}
+ */
 export function CatalogoPage() {
+  const { categorias, definiciones: specsDefinitions } = useRouteLoaderData("publico");
   const { filtros, consulta, acciones } = useFiltrosCatalogo();
   const {
     category,
@@ -32,13 +38,19 @@ export function CatalogoPage() {
     total: 0,
     error: null,
   });
-  const [specsDefinitions, setSpecsDefinitions] = useState({});
-  const [brands, setBrands] = useState([]);
-  const [specOptions, setSpecOptions] = useState({});
+  const [opcionesFiltros, setOpcionesFiltros] = useState({
+    brands: [],
+    specOptions: {},
+    error: null,
+  });
 
   const { products, total, error } = resultado;
+  const { brands, specOptions } = opcionesFiltros;
   const loading = resultado.consulta !== consulta;
   const totalPaginas = Math.ceil(total / PRODUCTOS_POR_PAGINA);
+  const paginaFueraDeRango = total > 0 && page > totalPaginas;
+  const categoriaInexistente =
+    categorias.length > 0 && !categorias.includes(category);
 
   useEffect(() => {
     let ignoreResponse = false;
@@ -70,30 +82,44 @@ export function CatalogoPage() {
 
   useEffect(() => {
     let ignoreResponse = false;
-    obtenerMarcas({ category }).then((data) => {
-      if (!ignoreResponse) setBrands(data);
-    });
-    obtenerOpcionesSpecs({ category }).then((data) => {
-      if (!ignoreResponse) setSpecOptions(data);
-    });
+
+    Promise.all([obtenerMarcas({ category }), obtenerOpcionesSpecs({ category })])
+      .then(([brands, specOptions]) => {
+        if (!ignoreResponse) setOpcionesFiltros({ brands, specOptions, error: null });
+      })
+      .catch((err) => {
+        if (ignoreResponse) return;
+        console.error("Error al obtener los filtros:", err);
+        setOpcionesFiltros({
+          brands: [],
+          specOptions: {},
+          error: "No se pudieron cargar los filtros. Por favor, intentá de nuevo.",
+        });
+      });
 
     return () => {
       ignoreResponse = true;
     };
   }, [category]);
-  useEffect(() => {
-    obtenerDefinicionesSpecs().then((data) => setSpecsDefinitions(data));
-  }, []);
 
   function irAPagina(pagina) {
     acciones.cambiarPagina(pagina);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  if (categoriaInexistente) {
+    return (
+      <div className="container py-3">
+        <MensajeVacio>
+          Categoría no encontrada. <Link to="/catalogo">Ver el catálogo</Link>
+        </MensajeVacio>
+      </div>
+    );
+  }
+
   return (
     <div className="container py-3">
       <div className="row g-3">
-        {/* -------------------- Columna izquierda: Filtrado -------------------- */}
         <aside className="col-md-3">
           <button
             type="button"
@@ -107,6 +133,11 @@ export function CatalogoPage() {
           </button>
 
           <div className="collapse d-md-block" id="filter-panel">
+            {opcionesFiltros.error && (
+              <div className="alert alert-danger small" role="alert">
+                {opcionesFiltros.error}
+              </div>
+            )}
             <FiltrosCatalogo
               key={category}
               brands={brands}
@@ -125,18 +156,15 @@ export function CatalogoPage() {
           </div>
         </aside>
 
-        {/* -------------------- Columna derecha: Grilla de productos -------------------- */}
         <section className="col-md-9">
-          {/* Título */}
           <div className="d-flex justify-content-between align-items-center mb-3">
-            <h2 className="fs-6 fw-bold mb-0">
+            <h1 className="fs-6 fw-bold mb-0">
               {category} · {total} {total === 1 ? "resultado" : "resultados"}
-            </h2>
+            </h1>
 
             <SelectorOrden sort={sort} onChange={acciones.cambiarOrden} />
           </div>
 
-          {/* Cards de productos */}
           {loading && <Spinner />}
 
           {!loading && error && (
@@ -145,7 +173,20 @@ export function CatalogoPage() {
             </div>
           )}
 
-          {!loading && !error && products.length === 0 && (
+          {!loading && !error && paginaFueraDeRango && (
+            <MensajeVacio>
+              Esa página no existe.{" "}
+              <button
+                type="button"
+                className="btn btn-link p-0 align-baseline"
+                onClick={() => irAPagina(1)}
+              >
+                Ir a la página 1
+              </button>
+            </MensajeVacio>
+          )}
+
+          {!loading && !error && total === 0 && (
             <MensajeVacio>
               No hay productos que coincidan con los filtros elegidos.
             </MensajeVacio>
@@ -170,7 +211,7 @@ export function CatalogoPage() {
             </div>
           )}
 
-          {!loading && !error && (
+          {!loading && !error && !paginaFueraDeRango && (
             <Paginacion
               paginaActual={page}
               totalPaginas={totalPaginas}

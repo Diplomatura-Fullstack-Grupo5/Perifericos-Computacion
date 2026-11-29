@@ -1,5 +1,6 @@
 import { pedir } from "../../../api/cliente";
 import { ENDPOINTS } from "../../../api/endpoints";
+import { obtenerDefinicionesCategoria } from "../../catalogo";
 
 /**
  * Obtiene varios productos por sus ids, en el mismo orden. Los ids que no existen se omiten.
@@ -15,12 +16,25 @@ export async function obtenerProductosPorIds(ids) {
 }
 
 /**
- * Obtiene las definiciones de specs de una categoría (etiqueta, unidad, regla, etc.).
- * Simula `GET /api/categorias/:categoria/specs`.
- * @param {string} category Categoría (ej. "Mouses").
- * @returns {Promise<Object<string, object>>} Objeto vacío si la categoría no existe.
+ * Se queda con los productos de la misma categoría que el primero, para no mezclar categorías en
+ * la comparación aunque alguno haya cambiado de categoría después de elegirse.
+ * @param {object[]} productos En el orden en que se eligieron.
+ * @returns {object[]}
  */
-export async function obtenerDefinicionesSpecs(category) {
-  const data = await pedir(ENDPOINTS.categorias);
-  return data[category] ?? {};
+function soloMismaCategoria(productos) {
+  const categoria = productos[0]?.category;
+  return productos.filter((producto) => producto.category === categoria);
+}
+
+/**
+ * Obtiene los productos elegidos que todavía se pueden comparar y las definiciones de specs de su
+ * categoría real (no la guardada en la selección, que puede haber quedado vieja).
+ * Simula `GET /api/comparar?ids=`.
+ * @param {number[]} ids
+ * @returns {Promise<[object[], Object<string, object>]>} Los productos y sus definiciones.
+ */
+export async function obtenerComparacion(ids) {
+  const productos = soloMismaCategoria(await obtenerProductosPorIds(ids));
+  if (productos.length === 0) return [productos, {}];
+  return [productos, await obtenerDefinicionesCategoria(productos[0].category)];
 }

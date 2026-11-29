@@ -4,8 +4,8 @@ import "./NosotrosPage.css";
 
 const DATOS = [
   { valor: "2026", texto: "Año en que abrimos" },
-  { valor: "+3.200", texto: "Pedidos entregados" },
-  { valor: "+450", texto: "Productos con especificaciones cargadas" },
+  { valor: "100 %", texto: "Productos con garantía oficial" },
+  { valor: "10 días", texto: "Para cambios y devoluciones" },
   { valor: "24 h", texto: "Tiempo de respuesta a consultas" },
 ];
 
@@ -46,7 +46,6 @@ const EQUIPO = [
 export function NosotrosPage() {
   return (
     <div className="nosotros">
-      {/* -------------------- Encabezado e historia -------------------- */}
       <EncabezadoPagina titulo="Nosotros">
         <p>
           PuntoTech nació en 2026, en un departamento de San Luis, cuando cuatro amigos se
@@ -62,7 +61,6 @@ export function NosotrosPage() {
 
       <div className="container py-4">
 
-        {/* -------------------- Datos -------------------- */}
         <section className="mb-5" aria-label="PuntoTech en números">
           <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
             {DATOS.map((dato) => (
@@ -76,7 +74,6 @@ export function NosotrosPage() {
           </div>
         </section>
 
-        {/* -------------------- Lo que nos importa -------------------- */}
         <section className="mb-5">
           <h2 className="fs-3 fw-bold mb-3">Lo que nos importa</h2>
           <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
@@ -92,7 +89,6 @@ export function NosotrosPage() {
           </div>
         </section>
 
-        {/* -------------------- El equipo -------------------- */}
         <section className="mb-5">
           <h2 className="fs-3 fw-bold mb-3">El equipo</h2>
           <ul className="list-unstyled row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-3">
@@ -111,7 +107,6 @@ export function NosotrosPage() {
           </p>
         </section>
 
-        {/* -------------------- Contacto -------------------- */}
         <section className="nosotros-contacto d-flex flex-wrap align-items-center justify-content-between gap-3 p-4 p-md-5">
           <div>
             <h2 className="fs-3 fw-bold text-white mb-2">¿Tenés dudas? Contactanos</h2>

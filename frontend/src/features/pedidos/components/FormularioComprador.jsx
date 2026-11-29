@@ -69,7 +69,6 @@ export function FormularioComprador({ usuario = null, total, enviando = false, o
     <form className={`card card-body ${validado ? "was-validated" : ""}`} noValidate onSubmit={handleSubmit}>
       <p className="form-text mt-0">Todos los datos son obligatorios.</p>
 
-      {/* -------------------- Contacto -------------------- */}
       <fieldset className="row g-3 mb-4">
         <legend className="fs-5">Datos de contacto</legend>
 
@@ -136,7 +135,6 @@ export function FormularioComprador({ usuario = null, total, enviando = false, o
         </div>
       </fieldset>
 
-      {/* -------------------- Envío -------------------- */}
       <fieldset className="row g-3 mb-4">
         <legend className="fs-5">Envío</legend>
 
@@ -200,7 +198,6 @@ export function FormularioComprador({ usuario = null, total, enviando = false, o
         </div>
       </fieldset>
 
-      {/* -------------------- Medio de pago -------------------- */}
       <fieldset className="mb-4">
         <legend className="fs-5">Medio de pago</legend>
         {MEDIOS_DE_PAGO.map((medio, indice) => (
@@ -225,7 +222,6 @@ export function FormularioComprador({ usuario = null, total, enviando = false, o
         ))}
       </fieldset>
 
-      {/* -------------------- Confirmar -------------------- */}
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 border-top pt-3">
         <div>
           <span className="text-secondary me-2">Total</span>

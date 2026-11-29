@@ -18,9 +18,9 @@ diferencias y el mejor valor. Cualquier decisión de modelo de datos o de UI deb
 
 Sitio público (clientes):
 
-- Catálogo con búsqueda y filtros por categoría, marca, precio y especificaciones. Los filtros de
+- Catálogo con filtros por categoría, marca, precio y especificaciones. Los filtros de
   especificaciones se generan a partir de las specs de la categoría.
-- Ficha de producto con galería, precio, stock y tabla de especificaciones.
+- Ficha de producto con imagen, precio, stock y tabla de especificaciones.
 - Comparador de hasta 4 productos **de la misma categoría**: marca las specs que difieren y el mejor
   valor de cada una según su regla (mayor es mejor o menor es mejor).
 - Carrito y confirmación de pedido.
@@ -30,7 +30,8 @@ Panel de administración:
 
 - Dashboard: TPV, TPN, ticket promedio, ventas por categoría y medio de pago, más vendidos y
   alertas de stock bajo.
-- ABM de productos con sus especificaciones, categorías y marcas.
+- ABM de productos con sus especificaciones.
+- ABM de marcas (pendiente: hoy se editan a mano en `marcas.json`).
 - Gestión de pedidos y cambio de estado.
 - Gestión de usuarios y roles (`cliente` / `administrador`).
 
@@ -46,7 +47,8 @@ Panel de administración:
 - `database/`: JSON con datos de práctica que hoy hacen de API (ver "Datos de práctica").
 - `backend/`: API REST en Node.js + Express (todavía sin código).
 - Base de datos relacional PostgreSQL, accedida con `pg` mediante un único `Pool` compartido.
-- Autenticación con JWT; contraseñas hasheadas con bcrypt.
+- Autenticación con JWT; contraseñas hasheadas con bcrypt. El mock de `database/` usa scrypt de
+  `node:crypto` solo para no sumar dependencias mientras no hay backend: no copiarlo al backend.
 
 ## Arquitectura
 
@@ -97,16 +99,17 @@ src/
 │   ├── endpoints.js      # URL_BASE + ENDPOINTS de cada recurso
 │   └── cliente.js        # pedir() y enviar(): los únicos fetch de la aplicación
 ├── features/             # un módulo por funcionalidad
-│   └── <feature>/        # catalogo, productos, comparador, carrito, pedidos, auth, dashboard…
+│   └── <feature>/        # catalogo, productos, comparador, carrito, pedidos, auth, usuarios, dashboard, inicio, institucional
 │       ├── components/   # componentes propios de la feature (con su .css al lado)
 │       ├── pages/        # una página por ruta (<Nombre>Page.jsx)
 │       ├── services/     # <feature>Service.js: obtiene datos usando api/cliente.js
 │       ├── hooks/        # hooks propios, si hacen falta (useComparador, useCarrito…)
-│       └── index.js      # lo que la feature expone hacia afuera (sus páginas)
+│       ├── utils/        # funciones puras propias, si hacen falta (armarFilasComparacion…)
+│       └── index.js      # lo que la feature expone hacia afuera (sus páginas y lo que usan otras)
 ├── shared/               # lo genérico: no conoce ninguna feature
 │   ├── components/       # atoms (Spinner, Boton…), molecules (MensajeVacio…), organisms (Navbar…)
-│   ├── hooks/            # useFetch, useLocalStorage…
-│   └── utils/            # formatearPrecio, formatearValorSpec…
+│   ├── hooks/            # useLocalStorage, useFiltrosUrl…
+│   └── utils/            # formatearPrecio, formatearValorSpec, mensajeDeError…
 ├── assets/
 └── index.css             # estilos globales
 ```
@@ -117,6 +120,10 @@ Reglas:
   y los services usan `pedir()` con las rutas de `ENDPOINTS`.
 - Una feature no importa archivos internos de otra; usa lo que esa feature exporta en su
   `index.js`. Si algo lo necesitan varias features, va a `shared/`.
+- **`catalogo` es dueño de las categorías, las marcas y las definiciones de specs**, como el módulo
+  `catalogo` del backend. Las demás features (`comparador`, `productos`, el layout público) las
+  piden con lo que exporta `catalogo/index.js` (`obtenerDefinicionesSpecs`,
+  `obtenerDefinicionesCategoria`, `obtenerMarcasPorCategoria`); no las vuelven a escribir.
 - `shared/` nunca importa nada de `features/`.
 - Un componente que usa una sola feature vive en esa feature, aunque sea genérico. Se mueve a
   `shared/` cuando otra feature lo necesite.
@@ -135,6 +142,11 @@ Reglas:
   `AdminFormularioProductoPage`, `AdminDashboardPage`), para distinguirlas de las públicas del mismo
   dominio (`ProductoPage`). No se usa una subcarpeta `admin/`: público y privado no son carpetas, lo
   resuelven el layout y el control de acceso.
+- `auth` y `usuarios` son dos features del front contra el **mismo módulo `usuarios` del backend**:
+  `auth` es lo del propio usuario (registro, inicio de sesión, sesión y "Mi cuenta") y `usuarios`
+  es la gestión de usuarios y roles del panel.
+- `institucional` junta las páginas de contenido fijo (`NosotrosPage`, `ContactoPage`,
+  `LegalesPage`). No tiene `services/` ni módulo en el backend, porque no maneja datos.
 
 ### Datos de práctica (`database/`)
 
@@ -143,12 +155,33 @@ Mientras no hay backend, `database/*.json` hace de API. El plugin `servirDatabas
 exista la API real, se cambia `URL_BASE` en `api/endpoints.js` y la lógica que hoy simula al
 servidor dentro de los services (filtrar, ordenar, calcular opciones de filtro) pasa al backend.
 
-Escrituras: `enviar(endpoint, datos, metodo)` de `api/cliente.js` manda `POST`, `PUT` o `DELETE`, y
-`servirDatabase()` los simula sobre las colecciones de `COLECCIONES_EDITABLES` (hoy `productos`):
-`POST /database/productos` agrega con el id siguiente, `PUT /database/productos/:id` modifica y
-`DELETE /database/productos/:id` borra, **escribiendo el archivo JSON**. Las reglas de negocio
-(validar, valores iniciales) van en el service de la feature, no en `vite.config.js`. Los datos
-que se cargan probando no se commitean: descartarlos con `git checkout database/`.
+Escrituras: `enviar(endpoint, datos, metodo)` de `api/cliente.js` manda `POST`, `PUT`, `PATCH` o
+`DELETE`, y `escribirColeccion()` de `vite.config.js` los simula **escribiendo los archivos JSON**.
+El mock acepta solo los campos definidos en `CAMPOS_POST`, `CAMPOS_PUT_PRODUCTO` y `CAMPOS_PATCH`;
+rechaza campos no permitidos con 400 y rutas o acciones inexistentes con 404. El cuerpo de cada
+solicitud está limitado a 16 KB.
+
+- `POST /database/productos` y `POST /database/pedidos` agregan registros. El id lo asigna el mock
+  usando una secuencia guardada en `frontend/.database-secuencias.json` (ignorada por Git), para no
+  reutilizar ids borrados mientras se conserve ese archivo. Si no existe, la secuencia se inicializa
+  a partir de los ids actuales. Un producto nuevo recibe `sold: 0`. El mock rechaza campos no
+  permitidos, pero no valida todos los campos obligatorios de productos y pedidos.
+- `PUT /database/productos/:id` mezcla los campos enviados con el producto existente; los campos
+  omitidos, incluido `sold`, se conservan.
+- `PATCH /database/pedidos/:id/estado` permite cambiar `status`; `PATCH /database/usuarios/:id/perfil`
+  permite actualizar `name`, `phone` y `shippingAddress`; `PATCH /database/usuarios/:id/rol` permite
+  cambiar `role`.
+- `DELETE /database/productos/:id` elimina el producto.
+
+El alta genérica de usuarios no está permitida: el registro (`POST /database/usuarios/registro`) y el
+inicio de sesión (`POST /database/usuarios/inicio-sesion`) pasan por su propio middleware
+(`servirUsuarios()`), que valida los datos y guarda o compara la contraseña hasheada. Estas rutas y
+validaciones del mock son solo para desarrollo: no implementan autorización real. En el backend se
+debe validar cada operación, proteger las rutas con `auth` y `requiereRol` cuando corresponda, y
+obtener de la sesión autenticada tanto el `userId` de los pedidos como el id objetivo de la
+actualización de perfil; no confiar en esos ids cuando los envía el cliente. Los estados de pedido
+aceptan valores conocidos, pero el mock no valida las transiciones entre estados. Al probar, usar
+una copia o respaldar los JSON; no descartar cambios de datos locales sin revisarlos.
 
 - `productos.json`: lista plana de productos. `specs` guarda solo **clave → valor**
   (`{ "weight_g": 60, "connectivity": "Inalámbrico" }`): números como números, la unidad va en el

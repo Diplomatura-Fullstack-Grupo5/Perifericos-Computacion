@@ -19,6 +19,8 @@ function calcularMejores({ rule, valores }, difieren) {
 /**
  * Arma las filas de la tabla del comparador: primero el precio y después una fila por cada spec
  * de la categoría, en el orden de sus definiciones.
+ * Es regla de negocio: simula parte de `GET /api/comparar?ids=` y se muda a `comparador.service`
+ * cuando exista el backend.
  * @param {object[]} productos Productos a comparar (todos de la misma categoría).
  * @param {Object<string, {label: string, unit?: string, rule?: string}>} [definiciones]
  * @returns {{ key: string, label: string, unit?: string, rule?: string, valores: Array,

@@ -81,7 +81,6 @@ export function FinalizarCompraPage() {
       )}
 
       <div className="row g-4">
-        {/* -------------------- Columna izquierda: Sesión y datos -------------------- */}
         <div className="col-lg-7">
           {!usuario && <AvisoSesion />}
           <FormularioComprador
@@ -92,7 +91,6 @@ export function FinalizarCompraPage() {
           />
         </div>
 
-        {/* -------------------- Columna derecha: Resumen -------------------- */}
         <div className="col-lg-5">
           <ResumenPedido items={items} total={subtotal} onEditar={abrirPanel} />
         </div>

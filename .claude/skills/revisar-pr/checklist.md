@@ -127,6 +127,7 @@ Gravedad sugerida entre corchetes: **[B]** bloqueante, **[I]** importante, **[S]
 - **[B]** `npm run lint` sin errores y `npm run build` sin fallas. *(AGENTS.md)*
 - **[I]** JSDoc (`/** … */` con `@param` y `@returns`) en funciones exportadas y componentes, en lugar de comentarios que expliquen el código. *(AGENTS.md)*
 - **[I]** Nombres en español para carpetas, archivos, componentes, funciones y rutas (`/admin/pedidos`, `PedidosPage.jsx`). *(AGENTS.md)*
+- **[I]** Si el PR cambia una regla, una estructura o una funcionalidad que AGENTS.md o el README describen, también los actualiza: lo que dicen mal se copia en cada PR nuevo. *(AGENTS.md, Criterio del equipo)*
 - **[I]** El PR hace una sola cosa (un issue). Sin archivos ajenos al cambio (`dist/`, `node_modules/`, `.env`, cambios de formato masivos). *(Criterio del equipo; Curso: "un cambio a la vez")*
 - **[I]** Descripción del PR: qué cambia, cómo probarlo y, si se usó IA, **qué propuso, qué se corrigió y por qué**. *(Curso · Arquitectura y prácticos: "las decisiones son del equipo, no de la IA")*
 - **[S]** Cada línea se puede explicar y defender. Si hay código que el autor no sabría explicar, señalarlo. *(Curso · reglas de trabajo con IA)*

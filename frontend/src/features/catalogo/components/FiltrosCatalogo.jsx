@@ -13,7 +13,22 @@ function isRangeActive(range) {
 
 /**
  * Panel de filtros del catálogo: marca, las specs con `filter` en su definición
- * (checkbox o rango, en el orden del JSON) y precio.
+ * (checkbox o rango, en el orden del JSON) y precio. "Limpiar" aparece solo si hay algún filtro
+ * del panel activo: un parámetro de la URL que no es una spec de la categoría no cuenta.
+ * @param {object} props
+ * @param {string[]} props.brands Marcas de la categoría.
+ * @param {string[]} props.selectedBrands Marcas marcadas.
+ * @param {(marca: string) => void} props.onToggleBrand
+ * @param {Object<string, object>} [props.specsDefinitions] Definiciones de specs de la categoría.
+ * @param {Object<string, Array>} props.specOptions Valores posibles de cada spec de checkbox.
+ * @param {Object<string, Array>} props.selectedSpecs Valores marcados por spec.
+ * @param {(key: string, valor: *) => void} props.onToggleSpec
+ * @param {Object<string, {min: number|null, max: number|null}>} props.specRanges Rangos por spec.
+ * @param {(key: string, rango: {min: number|null, max: number|null}) => void} props.onChangeSpecRange
+ * @param {{min: number|null, max: number|null}} props.priceRange
+ * @param {(rango: {min: number|null, max: number|null}) => void} props.onChangePriceRange
+ * @param {() => void} props.onClearFilters Quita todos los filtros (conserva categoría y orden).
+ * @returns {JSX.Element}
  */
 export function FiltrosCatalogo({
   brands,
@@ -35,8 +50,11 @@ export function FiltrosCatalogo({
 
   const hasActiveFilters =
     selectedBrands.length > 0 ||
-    Object.values(selectedSpecs).some((values) => values.length > 0) ||
-    Object.values(specRanges).some(isRangeActive) ||
+    filterableSpecs.some(([key, definition]) =>
+      definition.filter === "range"
+        ? isRangeActive(specRanges[key])
+        : selectedSpecs[key]?.length > 0,
+    ) ||
     isRangeActive(priceRange);
 
   return (

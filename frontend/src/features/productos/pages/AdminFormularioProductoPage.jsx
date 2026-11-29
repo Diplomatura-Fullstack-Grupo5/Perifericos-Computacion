@@ -4,13 +4,14 @@ import {
   actualizarProducto,
   crearProducto,
   obtenerDefinicionesSpecs,
-  obtenerMarcas,
+  obtenerMarcasPorCategoria,
   obtenerProducto,
   obtenerValoresSpecs,
 } from "../services/productosService";
 import { FormularioProducto } from "../components/FormularioProducto";
 import { Spinner } from "../../../shared/components/atoms/Spinner";
 import { MensajeVacio } from "../../../shared/components/molecules/MensajeVacio";
+import { mensajeDeError } from "../../../shared/utils/mensajeDeError";
 
 /**
  * Obtiene lo que necesita el formulario: el producto (si se edita), las definiciones de specs,
@@ -22,7 +23,7 @@ async function cargarFormulario(id) {
   const [producto, definiciones, marcas, valoresSpecs] = await Promise.all([
     id ? obtenerProducto(id) : null,
     obtenerDefinicionesSpecs(),
-    obtenerMarcas(),
+    obtenerMarcasPorCategoria(),
     obtenerValoresSpecs(),
   ]);
   return { producto, definiciones, marcas, valoresSpecs };
@@ -77,7 +78,9 @@ export function AdminFormularioProductoPage() {
       });
     } catch (err) {
       console.error("Error al guardar el producto:", err);
-      setErrorGuardar(err.message || "No se pudo guardar el producto. Por favor, intentá de nuevo.");
+      setErrorGuardar(
+        mensajeDeError(err, "No se pudo guardar el producto. Por favor, intentá de nuevo."),
+      );
       setGuardando(false);
     }
   }

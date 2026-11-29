@@ -4,13 +4,15 @@ import { URL_BASE } from "./endpoints";
  * Hace una petición GET y devuelve la respuesta como JSON. Este archivo es el único que usa fetch.
  * @param {string} endpoint Ruta relativa a URL_BASE (usar las de ENDPOINTS).
  * @returns {Promise<any>}
- * @throws {Error} Si la respuesta no es exitosa.
+ * @throws {Error} Si la respuesta no es exitosa, con el código HTTP en `error.status`.
  */
 export async function pedir(endpoint) {
   const response = await fetch(`${URL_BASE}${endpoint}`);
 
   if (!response.ok) {
-    throw new Error(`Error ${response.status} al pedir ${endpoint}`);
+    const error = new Error(`Error ${response.status} al pedir ${endpoint}`);
+    error.status = response.status;
+    throw error;
   }
 
   return response.json();
