@@ -180,8 +180,9 @@ validaciones del mock son solo para desarrollo: no implementan autorización rea
 debe validar cada operación, proteger las rutas con `auth` y `requiereRol` cuando corresponda, y
 obtener de la sesión autenticada tanto el `userId` de los pedidos como el id objetivo de la
 actualización de perfil; no confiar en esos ids cuando los envía el cliente. Los estados de pedido
-aceptan valores conocidos, pero el mock no valida las transiciones entre estados. Al probar, usar
-una copia o respaldar los JSON; no descartar cambios de datos locales sin revisarlos.
+aceptan valores conocidos, pero el mock no valida las transiciones entre estados. Los datos que se
+cargan probando no se commitean: revisarlos y descartarlos con `git checkout database/`, que no
+reinicia la secuencia de ids.
 
 - `productos.json`: lista plana de productos. `specs` guarda solo **clave → valor**
   (`{ "weight_g": 60, "connectivity": "Inalámbrico" }`): números como números, la unidad va en el
