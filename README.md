@@ -102,6 +102,10 @@ Mientras no exista el backend, el frontend lee y guarda los datos en los archivo
   ```bash
   git checkout database/
   ```
+- La secuencia de IDs se guarda aparte en `frontend/.database-secuencias.json` (archivo local
+  ignorado por Git), por lo que restaurar `database/` no la reinicia: los próximos IDs continúan
+  desde el último asignado. Si el archivo aún no existe, la secuencia comienza a partir de los IDs
+  presentes en los JSON.
 
 ### Usuarios de prueba
 

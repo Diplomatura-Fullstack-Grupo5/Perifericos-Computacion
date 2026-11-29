@@ -14,7 +14,7 @@ export function registrarUsuario(usuario) {
 }
 
 /**
- * Actualiza los datos personales del usuario con sesión iniciada.
+ * Actualiza los datos personales del usuario con sesión iniciada. Simula `PATCH /api/usuarios/:id/perfil`.
  * @param {{ name: string, phone: string, shippingAddress: { street: string, city: string, province: string, postalCode: string } }} datos
  * @returns {Promise<{ id: number, name: string, email: string, phone: string, shippingAddress: object, role: string, createdAt: string }>}
  */
@@ -35,7 +35,7 @@ export async function actualizarDatosUsuario(datos) {
   }
 
   const usuarioActualizado = await enviar(
-    ENDPOINTS.usuario(usuarioActual.id),
+    ENDPOINTS.perfilUsuario(usuarioActual.id),
     datos,
     "PATCH",
   );

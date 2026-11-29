@@ -156,20 +156,33 @@ exista la API real, se cambia `URL_BASE` en `api/endpoints.js` y la lógica que 
 servidor dentro de los services (filtrar, ordenar, calcular opciones de filtro) pasa al backend.
 
 Escrituras: `enviar(endpoint, datos, metodo)` de `api/cliente.js` manda `POST`, `PUT`, `PATCH` o
-`DELETE`, y `servirDatabase()` los simula sobre las colecciones de `COLECCIONES_EDITABLES` (hoy
-`productos`, `pedidos` y `usuarios`), **escribiendo el archivo JSON**:
+`DELETE`, y `escribirColeccion()` de `vite.config.js` los simula **escribiendo los archivos JSON**.
+El mock acepta solo los campos definidos en `CAMPOS_POST`, `CAMPOS_PUT_PRODUCTO` y `CAMPOS_PATCH`;
+rechaza campos no permitidos con 400 y rutas o acciones inexistentes con 404. El cuerpo de cada
+solicitud está limitado a 16 KB.
 
-- `POST /database/<coleccion>` agrega con el id siguiente.
-- `PUT /database/<coleccion>/:id` modifica los campos enviados (los demás se conservan).
-- `PATCH /database/<coleccion>/:id/<accion>` modifica solo los campos enviados, para las acciones
-  puntuales de la API (`PATCH /pedidos/:id/estado`, `PATCH /usuarios/:id/rol`).
-- `DELETE /database/<coleccion>/:id` borra.
+- `POST /database/productos` y `POST /database/pedidos` agregan registros. El id lo asigna el mock
+  usando una secuencia guardada en `frontend/.database-secuencias.json` (ignorada por Git), para no
+  reutilizar ids borrados mientras se conserve ese archivo. Si no existe, la secuencia se inicializa
+  a partir de los ids actuales. Un producto nuevo recibe `sold: 0`. El mock rechaza campos no
+  permitidos, pero no valida todos los campos obligatorios de productos y pedidos.
+- `PUT /database/productos/:id` mezcla los campos enviados con el producto existente; los campos
+  omitidos, incluido `sold`, se conservan.
+- `PATCH /database/pedidos/:id/estado` permite cambiar `status`; `PATCH /database/usuarios/:id/perfil`
+  permite actualizar `name`, `phone` y `shippingAddress`; `PATCH /database/usuarios/:id/rol` permite
+  cambiar `role`.
+- `DELETE /database/productos/:id` elimina el producto.
 
-El registro (`POST /database/usuarios/registro`) y el inicio de sesión
-(`POST /database/usuarios/inicio-sesion`) tienen su propio middleware (`servirUsuarios()`), que
-valida los datos y guarda o compara la contraseña hasheada. Las reglas de negocio (validar, valores
-iniciales) van en el service de la feature, no en `vite.config.js`. Los datos que se cargan probando
-no se commitean: descartarlos con `git checkout database/`.
+El alta genérica de usuarios no está permitida: el registro (`POST /database/usuarios/registro`) y el
+inicio de sesión (`POST /database/usuarios/inicio-sesion`) pasan por su propio middleware
+(`servirUsuarios()`), que valida los datos y guarda o compara la contraseña hasheada. Estas rutas y
+validaciones del mock son solo para desarrollo: no implementan autorización real. En el backend se
+debe validar cada operación, proteger las rutas con `auth` y `requiereRol` cuando corresponda, y
+obtener de la sesión autenticada tanto el `userId` de los pedidos como el id objetivo de la
+actualización de perfil; no confiar en esos ids cuando los envía el cliente. Los estados de pedido
+aceptan valores conocidos, pero el mock no valida las transiciones entre estados. Los datos que se
+cargan probando no se commitean: revisarlos y descartarlos con `git checkout database/`, que no
+reinicia la secuencia de ids.
 
 - `productos.json`: lista plana de productos. `specs` guarda solo **clave → valor**
   (`{ "weight_g": 60, "connectivity": "Inalámbrico" }`): números como números, la unidad va en el
