@@ -46,7 +46,9 @@ Panel de administración:
   - Bootstrap Icons (`bootstrap-icons`, clases `bi bi-<nombre>`) para los iconos.
 - `database/`: JSON con datos de práctica que hoy hacen de API (ver "Datos de práctica").
 - `backend/`: API REST en Node.js + Express (todavía sin código).
-- Base de datos relacional PostgreSQL, accedida con `pg` mediante un único `Pool` compartido.
+- Base de datos relacional PostgreSQL, accedida con `pg` mediante un único `Pool` compartido. Las
+  tablas se crean con `backend/db/esquema.sql`, y el modelo y el porqué de cada decisión están en
+  `docs/modelo-entidad-relacion.md`: un cambio en uno va también en el otro.
 - Autenticación con JWT; contraseñas hasheadas con bcrypt. El mock de `database/` usa scrypt de
   `node:crypto` solo para no sumar dependencias mientras no hay backend: no copiarlo al backend.
 
