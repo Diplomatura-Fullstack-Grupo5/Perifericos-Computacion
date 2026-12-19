@@ -48,7 +48,7 @@ El comparador no tiene un endpoint propio, y es una decisión intencional. Para 
 
 ## Pedidos
 
-- `POST /api/pedidos` recibe solo qué productos y cuántos. El servidor revisa precio y stock, copia nombre y precio, calcula el total y descuenta el stock en una transacción; si algo cambió, responde 409 con los cambios. El usuario sale del token, porque no se puede confiar en lo que manda el navegador.
+- `POST /api/pedidos` recibe solo qué productos y cuántos. El servidor revisa precio y stock, copia nombre y precio, calcula el total y descuenta el stock en una transacción; si algo cambió, responde 409 con una causa por cada producto afectado y sus datos actuales, para que el front corrija el carrito de una vez. El usuario sale del token, porque no se puede confiar en lo que manda el navegador.
 - El estado es un sub-recurso con `PATCH`, porque es lo único que el panel cambia de un pedido. Avanza pendiente → enviado → entregado, y se puede cancelar mientras no se entregó.
 - Los medios de pago vienen de la API porque la tienda puede desactivar uno sin tocar el código.
 
@@ -84,26 +84,47 @@ El comparador no tiene un endpoint propio, y es una decisión intencional. Para 
 
 ## Errores
 
-Todo error 4xx responde con un código numérico y un mensaje: `{ "errorCode": 3002, "error": "No hay stock suficiente de Logitech G Pro X." }`. El frontend decide qué hacer según `errorCode`, que es el contrato y no cambia; el mensaje es para mostrar y puede cambiar.
+Todos los errores tienen la misma forma, y un error puede traer varias causas:
 
-- El código se suma al status HTTP, no lo reemplaza.
-- **1000** cubre los errores del cliente que no tienen un código propio, por ejemplo un 400 inesperado de una integración externa. El front tiene un caso para ellos y no se rompe ante un error nuevo.
-- Un error 500 no lleva `errorCode`: responde solo `{ "error": "Algo falló en el servidor" }`, sin detalles internos.
+```json
+{
+  "message": "Hubo cambios en los productos de este carrito",
+  "error": "conflict",
+  "status": 409,
+  "cause": [
+    { "code": 3001, "description": "El precio del producto cambió", "data": { "productId": 456, "price": 10000 } },
+    { "code": 3002, "description": "No hay stock suficiente", "data": { "productId": 789, "stock": 1 } },
+    { "code": 3004, "description": "El producto ya no está disponible", "data": { "productId": 12 } }
+  ]
+}
+```
 
-| errorCode | Status | Significado |
-| --- | --- | --- |
-| 1000 | 4xx | Error del cliente no mapeado |
-| 1001 | 400 | Datos inválidos o faltantes |
-| 1002 | 401 | Sin sesión, o token inválido o vencido |
-| 1003 | 403 | Sin permiso para la acción |
-| 1004 | 404 | El recurso no existe |
-| 2001 | 409 | Ya existe una cuenta con ese correo |
-| 2002 | 401 | Correo o contraseña incorrectos |
-| 2003 | 409 | No se puede quitar el rol al último administrador |
-| 3001 | 409 | El precio de un producto del carrito cambió |
-| 3002 | 409 | No hay stock suficiente |
-| 3003 | 409 | Transición de estado de pedido no permitida |
-| 4001 | 409 | Ya existe una marca con ese nombre |
-| 4002 | 409 | La marca tiene productos y no se puede eliminar |
+| Campo | Qué trae |
+| --- | --- |
+| `message` | Mensaje general para mostrar al usuario |
+| `error` | Nombre del status: `bad_request`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `internal_server_error` |
+| `status` | El mismo status HTTP de la respuesta |
+| `cause` | Lista de causas. Cada una tiene `code` (el contrato con el front, no cambia), `description` (texto legible, puede cambiar) y `data` (objeto con los datos que necesita el front, o `null`) |
+
+- Todo error 4xx trae al menos una causa. Si un mismo problema afecta a varios elementos, como varios productos del carrito, hay una causa por cada uno.
+- El código **1000** cubre los errores del cliente que no tienen un código propio, por ejemplo un 400 inesperado de una integración externa. El front tiene un caso para ellos y no se rompe ante un error nuevo.
+- Un error 500 responde `"message": "Algo falló en el servidor"` y `"cause": []`, sin detalles internos.
+
+| code | Status | Significado | data |
+| --- | --- | --- | --- |
+| 1000 | 4xx | Error del cliente no mapeado | `null` |
+| 1001 | 400 | Dato inválido o faltante | `{ field }` |
+| 1002 | 401 | Sin sesión, o token inválido o vencido | `null` |
+| 1003 | 403 | Sin permiso para la acción | `null` |
+| 1004 | 404 | El recurso no existe | `null` |
+| 2001 | 409 | Ya existe una cuenta con ese correo | `null` |
+| 2002 | 401 | Correo o contraseña incorrectos | `null` |
+| 2003 | 409 | No se puede quitar el rol al último administrador | `null` |
+| 3001 | 409 | El precio de un producto del carrito cambió | `{ productId, price }` |
+| 3002 | 409 | No hay stock suficiente | `{ productId, stock }` |
+| 3003 | 409 | Transición de estado de pedido no permitida | `{ status, allowed }` |
+| 3004 | 409 | Un producto del carrito ya no está disponible | `{ productId }` |
+| 4001 | 409 | Ya existe una marca con ese nombre | `null` |
+| 4002 | 409 | La marca tiene productos y no se puede eliminar | `null` |
 
 Los códigos se agrupan por módulo: 1xxx generales, 2xxx usuarios, 3xxx pedidos, 4xxx catálogo. Un caso nuevo suma un código en su grupo.
