@@ -4,18 +4,18 @@ Trabajo Grupal · Proyecto Integrador · Borrador del 19/12/2026
 
 La API de PuntoTech tiene 22 endpoints REST bajo `/api`, agrupados por módulo del backend. Cada tabla lista los endpoints de un módulo y, arriba, por qué tiene esos endpoints.
 
-En la columna Auth: **No** = cualquiera; **Opcional** = con o sin sesión; **Dueño** = el usuario del token, solo sobre sus propios datos; **Admin** = rol `administrador`. El formato de los errores y sus códigos está en la sección Errores, al final.
+En la columna Auth: **No** = cualquiera; **Opcional** = con o sin sesión; **Dueño** = el usuario del token, sea cliente o administrador, solo sobre sus propios datos; **Admin** = rol `administrador`. El formato de los errores y sus códigos está en la sección Errores, al final.
 
 ## Productos
 
 - Un solo `GET /api/productos` con filtros por query atiende al catálogo, al buscador y sus sugerencias, a los más vendidos de la página de inicio y a la lista del panel. Los filtros son los mismos parámetros que ya usa la URL del catálogo.
 - El alta, la modificación y la baja son solo de admin. `PUT` reemplaza el producto completo, porque el formulario del panel manda el producto entero con sus specs.
-- `DELETE` no borra la fila: pone `activo = false`, porque un producto con ventas sigue en el historial y en las métricas.
+- `DELETE` no borra la fila: pone `activo = false`, porque un producto con ventas sigue en el historial y en las métricas. Para el frontend, un producto inactivo es como uno borrado: no aparece en los listados ni en `?ids=`, y pedirlo por id responde 404.
 
 | Método | Endpoint | Funcionalidad | Body | Respuesta OK | Errores | Auth |
 | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/productos` | Lista productos activos filtrados, ordenados y paginados. Query: `categoria`, `marca`, `precio_min`, `precio_max`, `<spec>`, `<spec>_min`, `<spec>_max`, `busqueda`, `orden`, `ids`, `pagina`, `limite` | — | 200 + `{ products, total }` | 400 | No |
-| GET | `/api/productos/:id` | Ficha de un producto con su tabla de specs | — | 200 + producto | 400, 404 | No |
+| GET | `/api/productos/:id` | Ficha de un producto con su tabla de specs; uno inactivo responde 404 | — | 200 + producto | 400, 404 | No |
 | POST | `/api/productos` | Crea un producto con sus specs | `{ name, description?, category, brand, price, stock, image?, specs }` | 201 + producto | 400, 401, 403 | Admin |
 | PUT | `/api/productos/:id` | Reemplaza un producto completo | Los mismos campos que el POST | 200 + producto | 400, 401, 403, 404 | Admin |
 | DELETE | `/api/productos/:id` | Da de baja un producto | — | 204 | 401, 403, 404 | Admin |
@@ -35,11 +35,12 @@ El comparador no tiene un endpoint propio, y es una decisión intencional. Para 
 - Las categorías traen la definición de sus specs (etiqueta, tipo, unidad, regla, filtro). Con eso el frontend arma la tabla de la ficha, los filtros del catálogo y el formulario del panel.
 - Los filtros de una categoría tienen su propio endpoint porque sus opciones salen de los productos que existen: las marcas, el rango de precios y los valores de cada spec.
 - Las marcas tienen ABM para que el admin las cargue desde el panel, en lugar de editarlas a mano.
+- La categoría se identifica siempre por su nombre, que es único (`Mouses`): en la ruta de filtros y en `?categoria=` de productos y marcas. Es lo que ya usan las URLs del catálogo.
 
 | Método | Endpoint | Funcionalidad | Body | Respuesta OK | Errores | Auth |
 | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/categorias` | Lista las categorías con la definición de sus specs | — | 200 + lista | — | No |
-| GET | `/api/categorias/:id/filtros` | Opciones de filtro de una categoría | — | 200 + `{ brands, price, specs }` | 400, 404 | No |
+| GET | `/api/categorias/:nombre/filtros` | Opciones de filtro de una categoría | — | 200 + `{ brands, price, specs }` | 400, 404 | No |
 | GET | `/api/marcas` | Lista las marcas; con `?categoria=`, solo las de esa categoría | — | 200 + lista | — | No |
 | POST | `/api/marcas` | Crea una marca | `{ name }` | 201 + marca | 400, 401, 403, 409 | Admin |
 | PUT | `/api/marcas/:id` | Cambia el nombre de una marca | `{ name }` | 200 + marca | 400, 401, 403, 404, 409 | Admin |
@@ -55,7 +56,7 @@ El comparador no tiene un endpoint propio, y es una decisión intencional. Para 
 | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/medios-pago` | Medios de pago activos para “Finalizar compra” | — | 200 + lista | — | No |
 | POST | `/api/pedidos` | Confirma la compra y crea el pedido | `{ customer, email, phone, shipping: { address, city, province, postalCode }, paymentMethod, items: [{ productId, quantity }] }` | 201 + pedido | 400, 404, 409 | Opcional |
-| GET | `/api/pedidos` | Lista los pedidos del panel. Query: `busqueda`, `estado`, `pago`, `pagina` | — | 200 + `{ pedidos, total, porEstado }` | 400, 401, 403 | Admin |
+| GET | `/api/pedidos` | Lista los pedidos del panel. Query: `busqueda`, `estado`, `pago`, `pagina` | — | 200 + `{ orders, total, countByStatus }` | 400, 401, 403 | Admin |
 | PATCH | `/api/pedidos/:id/estado` | Cambia el estado de un pedido | `{ status }` | 200 + pedido | 400, 401, 403, 404, 409 | Admin |
 
 ## Usuarios
@@ -68,7 +69,7 @@ El comparador no tiene un endpoint propio, y es una decisión intencional. Para 
 | --- | --- | --- | --- | --- | --- | --- |
 | POST | `/api/usuarios` | Registro de un usuario nuevo | `{ name, email, password }` | 201 + usuario | 400, 409 | No |
 | POST | `/api/auth/login` | Inicio de sesión | `{ email, password }` | 200 + `{ token, user }` | 400, 401 | No |
-| GET | `/api/usuarios` | Lista los usuarios del panel. Query: `busqueda`, `rol`, `pagina` | — | 200 + `{ usuarios, total, porRol, administradores }` | 400, 401, 403 | Admin |
+| GET | `/api/usuarios` | Lista los usuarios del panel. Query: `busqueda`, `rol`, `pagina` | — | 200 + `{ users, total, countByRole, adminCount }` | 400, 401, 403 | Admin |
 | PATCH | `/api/usuarios/:id/perfil` | Actualiza los datos de “Mi cuenta” | `{ name, phone, shippingAddress: { street, city, province, postalCode } }` | 200 + usuario | 400, 401, 403, 404 | Dueño |
 | PATCH | `/api/usuarios/:id/rol` | Cambia el rol de un usuario | `{ role }` | 200 + usuario | 400, 401, 403, 404, 409 | Admin |
 | GET | `/api/usuarios/:id/pedidos` | Historial de pedidos del usuario | — | 200 + lista | 401, 403 | Dueño o Admin |
