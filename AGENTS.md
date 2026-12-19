@@ -85,6 +85,9 @@ Reglas:
 - Usar siempre consultas parametrizadas (`$1`, `$2`, …); nunca concatenar valores en el SQL.
 - Las rutas del panel admin se protegen con `auth` + `requiereRol` en el backend; ocultarlas en el
   frontend no alcanza.
+- Un usuario tiene un solo rol, y el administrador puede hacer todo lo que hace un cliente (comprar,
+  "Mis pedidos", "Mi cuenta"). Las rutas de cliente solo piden sesión iniciada; nunca se restringen
+  al rol `cliente`. Solo las del panel piden el rol `administrador`.
 
 ### Frontend: organizado por funcionalidad (features)
 

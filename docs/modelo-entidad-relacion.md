@@ -11,6 +11,7 @@ Las tablas se crean con [`backend/db/esquema.sql`](../backend/db/esquema.sql).
 
 ```mermaid
 erDiagram
+    ROLES ||--o{ USUARIOS : "tiene"
     USUARIOS |o--o{ PEDIDOS : "realiza"
     ESTADOS_PEDIDO ||--o{ PEDIDOS : "clasifica"
     MEDIOS_PAGO ||--o{ PEDIDOS : "paga"
@@ -22,9 +23,13 @@ erDiagram
     PRODUCTOS ||--o{ PRODUCTO_ESPECIFICACION : "tiene valor de"
     ESPECIFICACIONES ||--o{ PRODUCTO_ESPECIFICACION : "se mide en"
 
+    ROLES {
+        int id PK
+        varchar nombre UK "cliente | administrador"
+    }
     USUARIOS {
         int id PK
-        varchar rol "cliente | administrador"
+        int rol_id FK
         varchar nombre
         varchar email UK
         varchar password_hash "bcrypt"
@@ -113,12 +118,19 @@ Cardinalidades: `||` exactamente uno, `|o` cero o uno, `o{` cero o muchos, `|{` 
 
 ## Diccionario de datos
 
+### `roles`
+
+| Columna | Tipo | Restricciones |
+|---|---|---|
+| id | `SERIAL` | PK |
+| nombre | `VARCHAR(30)` | NOT NULL, UNIQUE |
+
 ### `usuarios`
 
 | Columna | Tipo | Restricciones |
 |---|---|---|
 | id | `SERIAL` | PK |
-| rol | `VARCHAR(20)` | NOT NULL, DEFAULT `'cliente'`, CHECK in (`cliente`, `administrador`) |
+| rol_id | `INT` | NOT NULL, FK → roles. Sin DEFAULT: al registrar, el backend asigna el id de `cliente` |
 | nombre | `VARCHAR(100)` | NOT NULL |
 | email | `VARCHAR(255)` | NOT NULL, UNIQUE (guardado en minúsculas) |
 | password_hash | `VARCHAR(255)` | NOT NULL |
@@ -238,15 +250,17 @@ Además: UNIQUE (pedido_id, producto_id), para no repetir un producto en el mism
    texto, lo que permite errores como "Logitec". Con una tabla, el ABM de marcas pendiente tiene
    dónde escribir. Las marcas de cada categoría (lo que hoy está a mano en `marcas.json`) se obtienen
    con `SELECT DISTINCT` sobre productos, así nunca quedan desactualizadas.
-5. **Tablas de referencia para estados y medios de pago.** Aparecen como entidades, se puede
+5. **Tablas de referencia para roles, estados y medios de pago.** Aparecen como entidades, se puede
    agregar un valor sin modificar el esquema, cada valor puede tener atributos propios y el
    dashboard agrupa por una FK en lugar de por texto. `medios_pago.activo` permite dejar de ofrecer
    un medio sin borrarlo, porque los pedidos viejos lo siguen referenciando (borrado lógico). Las
    transiciones de estado (pendiente → enviado → entregado) siguen en el service, porque son reglas
    de negocio.
-6. **El rol es una columna de `usuarios`.** Hay solo dos roles fijos y su comportamiento está en el
-   código, así que alcanza con un CHECK. Si algún día un usuario necesitara varios roles o
-   permisos configurables, se pasaría a una tabla.
+6. **Un rol por usuario, y el administrador también compra.** `usuarios.rol_id` apunta a `roles`, así
+   que cada usuario tiene un solo rol. En lugar de permitir varios roles (una tabla intermedia
+   `usuario_rol`), un administrador puede hacer todo lo que hace un cliente: comprar, tener pedidos
+   y "Mi cuenta". El backend lo resuelve así: las rutas de cliente solo piden sesión iniciada (`auth`),
+   y las del panel piden además el rol `administrador` (`requiereRol`).
 7. **El pedido copia los datos del momento de la compra.** `detalle_pedido` guarda nombre y precio
    unitario, y `pedidos` guarda nombre, contacto y dirección de envío. Si mañana cambia el precio de
    un producto o el usuario edita su dirección, el historial y las métricas no cambian. Es lo que ya
@@ -280,5 +294,5 @@ Además: UNIQUE (pedido_id, producto_id), para no repetir un producto en el mism
 | `categorias.json` | `categorias` + `especificaciones` (el orden de las claves pasa a `orden`) |
 | `marcas.json` | `marcas` (la relación con la categoría se deriva de productos) |
 | `productos.json` | `productos` (`brand` → `marca_id`, `category` → `categoria_id`, sin `sold`) + `producto_especificacion` (cada par de `specs`) |
-| `usuarios.json` | `usuarios` (`role` → `rol`, `shippingAddress` → columnas) |
+| `usuarios.json` | `usuarios` (`role` → `rol_id`, `shippingAddress` → columnas) + `roles` |
 | `pedidos.json` | `pedidos` (`status` → `estado_id`, `paymentMethod` → `medio_pago_id`, `shipping` → columnas `envio_*`) + `detalle_pedido` (`items`) |
