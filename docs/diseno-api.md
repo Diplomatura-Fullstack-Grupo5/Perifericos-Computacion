@@ -55,7 +55,7 @@ El comparador no tiene un endpoint propio, y es una decisión intencional. Para 
 | Método | Endpoint | Funcionalidad | Body | Respuesta OK | Errores | Auth |
 | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/medios-pago` | Medios de pago activos para “Finalizar compra” | — | 200 + lista | — | No |
-| POST | `/api/pedidos` | Confirma la compra y crea el pedido | `{ customer, email, phone, shipping: { address, city, province, postalCode }, paymentMethod, items: [{ productId, quantity }] }` | 201 + pedido | 400, 404, 409 | Opcional |
+| POST | `/api/pedidos` | Confirma la compra y crea el pedido | `{ customer, email, phone, shipping: { address, city, province, postalCode }, paymentMethod, items: [{ productId, quantity }] }` | 201 + pedido | 400, 409 | Opcional |
 | GET | `/api/pedidos` | Lista los pedidos del panel. Query: `busqueda`, `estado`, `pago`, `pagina` | — | 200 + `{ orders, total, countByStatus }` | 400, 401, 403 | Admin |
 | PATCH | `/api/pedidos/:id/estado` | Cambia el estado de un pedido | `{ status }` | 200 + pedido | 400, 401, 403, 404, 409 | Admin |
 
