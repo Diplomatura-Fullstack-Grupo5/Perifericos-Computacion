@@ -9,16 +9,23 @@
 -- ¡Borra también sus datos!
 DROP TABLE IF EXISTS detalle_pedido, pedidos, medios_pago, estados_pedido,
   producto_especificacion, productos, especificaciones, marcas, categorias,
-  usuarios CASCADE;
+  usuarios, roles CASCADE;
 
 
 -- ---------------------------------------------------------------------------
 -- Usuarios
 -- ---------------------------------------------------------------------------
 
+-- Un usuario tiene un solo rol. Un administrador también puede comprar como cualquier cliente.
+CREATE TABLE roles (
+  id     SERIAL PRIMARY KEY,
+  nombre VARCHAR(30) NOT NULL UNIQUE
+);
+
+-- rol_id no tiene DEFAULT: al registrar un usuario, el backend busca el id del rol 'cliente'.
 CREATE TABLE usuarios (
   id            SERIAL PRIMARY KEY,
-  rol           VARCHAR(20)  NOT NULL DEFAULT 'cliente' CHECK (rol IN ('cliente', 'administrador')),
+  rol_id        INT          NOT NULL REFERENCES roles (id),
   nombre        VARCHAR(100) NOT NULL,
   email         VARCHAR(255) NOT NULL UNIQUE CHECK (email = lower(email)),
   password_hash VARCHAR(255) NOT NULL,
@@ -144,6 +151,7 @@ CREATE TABLE detalle_pedido (
 -- (PostgreSQL ya crea un índice para cada PRIMARY KEY y UNIQUE, pero no para las FK)
 -- ---------------------------------------------------------------------------
 
+CREATE INDEX idx_usuarios_rol                  ON usuarios (rol_id);
 CREATE INDEX idx_productos_categoria           ON productos (categoria_id);
 CREATE INDEX idx_productos_marca               ON productos (marca_id);
 CREATE INDEX idx_producto_especificacion_spec  ON producto_especificacion (especificacion_id);
@@ -153,8 +161,10 @@ CREATE INDEX idx_detalle_pedido_producto       ON detalle_pedido (producto_id);
 
 
 -- ---------------------------------------------------------------------------
--- Valores de las tablas de referencia (sin ellos no se puede crear ningún pedido)
+-- Valores de las tablas de referencia (sin ellos no se puede crear ningún usuario ni pedido)
 -- ---------------------------------------------------------------------------
+
+INSERT INTO roles (nombre) VALUES ('cliente'), ('administrador');
 
 INSERT INTO estados_pedido (nombre, orden) VALUES
   ('pendiente', 1), ('enviado', 2), ('entregado', 3), ('cancelado', 4);
