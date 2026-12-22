@@ -50,7 +50,8 @@ const PATRONES = {
 /**
  * Formulario con los datos del comprador: contacto, envío y medio de pago.
  * Valida con la validación nativa del navegador y muestra los errores junto a cada campo
- * recién al intentar confirmar.
+ * recién al intentar confirmar. Los largos máximos (`maxLength`) son los de las columnas de la
+ * tabla `pedidos` en `backend/db/esquema.sql`: si cambian ahí, se cambian acá.
  * @param {object} props
  * @param {Parameters<typeof armarFormularioInicial>[0]} [props.usuario] Usuario con sesión iniciada:
  *   sus datos de contacto y de envío completan el formulario al abrirlo (se pueden cambiar).
@@ -101,7 +102,7 @@ export function FormularioComprador({ usuario = null, total, enviando = false, o
             autoComplete="name"
             required
             minLength={3}
-            maxLength={80}
+            maxLength={100}
             pattern={PATRONES.nombre}
             value={formulario.name}
             onChange={handleChange}
@@ -122,7 +123,7 @@ export function FormularioComprador({ usuario = null, total, enviando = false, o
             className="form-control"
             autoComplete="email"
             required
-            maxLength={120}
+            maxLength={255}
             value={formulario.email}
             onChange={handleChange}
           />
@@ -168,7 +169,7 @@ export function FormularioComprador({ usuario = null, total, enviando = false, o
             placeholder="Calle, número, piso y depto."
             required
             minLength={5}
-            maxLength={120}
+            maxLength={150}
             pattern={PATRONES.texto}
             value={formulario.address}
             onChange={handleChange}
@@ -187,7 +188,7 @@ export function FormularioComprador({ usuario = null, total, enviando = false, o
             className="form-control"
             autoComplete="address-level2"
             required
-            maxLength={80}
+            maxLength={100}
             pattern={PATRONES.texto}
             value={formulario.city}
             onChange={handleChange}

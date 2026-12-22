@@ -155,7 +155,8 @@ function buscarCambios(items, productosPorId) {
  * (enteros mayores a 0), porque cualquiera puede mandar un pedido sin pasar por este formulario.
  * @param {object} comprador Datos del formulario.
  * @param {string} comprador.name
- * @param {string} comprador.email
+ * @param {string} comprador.email Se guarda en minúscula, como en `usuarios` (que lo exige con un
+ *   `CHECK` en `esquema.sql`), para que el mismo email no quede escrito de dos formas.
  * @param {string} comprador.phone
  * @param {string} comprador.address
  * @param {string} comprador.city
@@ -196,7 +197,7 @@ export async function crearPedido(comprador, items, usuario = null) {
   const pedido = await enviar(ENDPOINTS.crearPedido, {
     userId: usuario?.id ?? null,
     customer: comprador.name,
-    email: comprador.email,
+    email: comprador.email.toLowerCase(),
     phone: comprador.phone,
     shipping: {
       address: comprador.address,
