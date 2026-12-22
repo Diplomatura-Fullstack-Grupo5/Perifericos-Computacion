@@ -8,9 +8,30 @@ const FORMULARIO_VACIO = {
   phone: "",
   address: "",
   city: "",
+  province: "",
   postalCode: "",
   paymentMethod: "",
 };
+
+/**
+ * Arma los valores iniciales del formulario. Con sesión iniciada, completa el nombre, el email, el
+ * teléfono y la dirección de envío con los del perfil (en el perfil, la calle se llama `street`).
+ * @param {{ name: string, email: string, phone?: string, shippingAddress?: { street?: string, city?: string, province?: string, postalCode?: string } } | null} usuario
+ * @returns {typeof FORMULARIO_VACIO}
+ */
+function armarFormularioInicial(usuario) {
+  const direccion = usuario?.shippingAddress ?? {};
+  return {
+    ...FORMULARIO_VACIO,
+    name: usuario?.name ?? "",
+    email: usuario?.email ?? "",
+    phone: usuario?.phone ?? "",
+    address: direccion.street ?? "",
+    city: direccion.city ?? "",
+    province: direccion.province ?? "",
+    postalCode: direccion.postalCode ?? "",
+  };
+}
 
 /**
  * Patrones de validación (atributo `pattern`, que el navegador aplica a todo el valor).
@@ -31,8 +52,8 @@ const PATRONES = {
  * Valida con la validación nativa del navegador y muestra los errores junto a cada campo
  * recién al intentar confirmar.
  * @param {object} props
- * @param {{ name: string, email: string } | null} [props.usuario] Usuario con sesión iniciada: su
- *   nombre y email completan el formulario al abrirlo (se pueden cambiar).
+ * @param {Parameters<typeof armarFormularioInicial>[0]} [props.usuario] Usuario con sesión iniciada:
+ *   sus datos de contacto y de envío completan el formulario al abrirlo (se pueden cambiar).
  * @param {number} props.total Total del pedido, para mostrar junto al botón.
  * @param {boolean} [props.enviando] Deshabilita el botón mientras se guarda el pedido.
  * @param {(datos: typeof FORMULARIO_VACIO) => void} props.onConfirmar Recibe los datos sin espacios
@@ -40,11 +61,7 @@ const PATRONES = {
  * @returns {JSX.Element}
  */
 export function FormularioComprador({ usuario = null, total, enviando = false, onConfirmar }) {
-  const [formulario, setFormulario] = useState(() => ({
-    ...FORMULARIO_VACIO,
-    name: usuario?.name ?? "",
-    email: usuario?.email ?? "",
-  }));
+  const [formulario, setFormulario] = useState(() => armarFormularioInicial(usuario));
   const [validado, setValidado] = useState(false);
 
   function handleChange(e) {
@@ -159,7 +176,7 @@ export function FormularioComprador({ usuario = null, total, enviando = false, o
           <div className="invalid-feedback">Ingresá la calle y el número.</div>
         </div>
 
-        <div className="col-md-8">
+        <div className="col-md-5">
           <label htmlFor="comprador-city" className="form-label">
             Ciudad
           </label>
@@ -179,6 +196,25 @@ export function FormularioComprador({ usuario = null, total, enviando = false, o
         </div>
 
         <div className="col-md-4">
+          <label htmlFor="comprador-province" className="form-label">
+            Provincia
+          </label>
+          <input
+            id="comprador-province"
+            name="province"
+            type="text"
+            className="form-control"
+            autoComplete="address-level1"
+            required
+            maxLength={100}
+            pattern={PATRONES.nombre}
+            value={formulario.province}
+            onChange={handleChange}
+          />
+          <div className="invalid-feedback">Ingresá la provincia, solo con letras.</div>
+        </div>
+
+        <div className="col-md-3">
           <label htmlFor="comprador-postalCode" className="form-label">
             Código postal
           </label>

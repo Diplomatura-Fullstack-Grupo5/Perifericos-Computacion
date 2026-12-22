@@ -159,6 +159,8 @@ function buscarCambios(items, productosPorId) {
  * @param {string} comprador.phone
  * @param {string} comprador.address
  * @param {string} comprador.city
+ * @param {string} comprador.province Se guarda en `shipping.province`, el mismo nombre que usa el
+ *   perfil (`shippingAddress.province`).
  * @param {string} comprador.postalCode
  * @param {string} comprador.paymentMethod Uno de `MEDIOS_DE_PAGO`.
  * @param {{id: number, name: string, price: number, quantity: number}[]} items Productos del carrito.
@@ -199,6 +201,7 @@ export async function crearPedido(comprador, items, usuario = null) {
     shipping: {
       address: comprador.address,
       city: comprador.city,
+      province: comprador.province,
       postalCode: comprador.postalCode,
     },
     createdAt: new Date().toISOString(),
