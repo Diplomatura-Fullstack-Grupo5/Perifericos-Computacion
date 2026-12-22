@@ -201,13 +201,16 @@ reinicia la secuencia de ids.
 - `pedidos.json`: pedidos con `customer`, `createdAt` (ISO), `status` (`"pendiente"` / `"enviado"`
   / `"entregado"` / `"cancelado"`), `paymentMethod` (`"Tarjeta de crédito"` / `"Mercado Pago"` /
   `"Tarjeta de débito"` / `"Transferencia"`), `items` (`productId`, `name`, `price`, `quantity`: copia del
-  producto al momento de la compra) y `total`. Los cancelados no suman ventas. Los pedidos hechos
-  desde "Finalizar compra" agregan `email`, `phone`, `shipping` (`address`, `city`, `postalCode`) y
-  `userId` (el `id` de `usuarios.json` si se compró con sesión iniciada; `null` si se compró sin
-  cuenta). Es el dato para listar "Mis pedidos" de cada usuario; en el backend se toma del JWT, no
-  de lo que manda el navegador. Los pedidos más viejos no tienen estos campos, así que hay que
-  tratarlos como opcionales. Al crear un pedido, el service revisa precio y stock actuales y
-  descuenta el stock de cada producto.
+  producto al momento de la compra) y `total`. Los cancelados no suman ventas. Cada pedido también
+  tiene `email`, `phone`, `shipping` (`address`, `city`, `province`, `postalCode`: `province` usa
+  el mismo nombre que `shippingAddress.province` del perfil) y `userId` (el `id` de
+  `usuarios.json` si se compró con sesión iniciada; `null` si se compró sin cuenta). `userId` es el
+  dato para listar "Mis pedidos" de cada usuario; en el backend se toma del JWT, no de lo que manda
+  el navegador. Los pedidos de práctica que se cargaron antes de "Finalizar compra" se completaron
+  con datos de contacto y envío de ejemplo (emails `@example.com`, `userId: null`, la misma
+  dirección para todos los pedidos de un cliente). La interfaz igual muestra estos campos solo si
+  existen, por si algún pedido no los tiene. Al crear un pedido, el service revisa precio y stock
+  actuales y descuenta el stock de cada producto.
 - `marcas.json`: marcas por categoría. Se mantiene a mano: una marca nueva en `productos.json`
   también va aquí.
 - Las imágenes de producto están en `frontend/public/images/products/`, en `.webp`. Deben tener
