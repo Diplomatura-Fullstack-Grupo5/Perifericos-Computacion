@@ -1,6 +1,6 @@
 # PuntoTech · Diseño de la API y tabla de endpoints
 
-Trabajo Grupal · Proyecto Integrador · Borrador del 19/12/2026
+Trabajo Grupal · Proyecto Integrador · 19/12/2026
 
 La API de PuntoTech tiene 22 endpoints REST bajo `/api`, agrupados por módulo del backend. Cada tabla lista los endpoints de un módulo y, arriba, por qué tiene esos endpoints.
 
