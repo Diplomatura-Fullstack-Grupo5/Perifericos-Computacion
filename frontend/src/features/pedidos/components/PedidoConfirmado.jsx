@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { ResumenPedido } from "./ResumenPedido";
+import { formatearDireccionEnvio } from "../utils/formatearDireccionEnvio";
 
 /**
  * Pantalla que se muestra después de guardar el pedido: número, datos de envío y pago, y resumen.
@@ -43,9 +44,7 @@ export function PedidoConfirmado({ pedido, imagenes = {} }) {
                 {pedido.email} · {pedido.phone}
               </dd>
               <dt className="small text-secondary">Envío a</dt>
-              <dd>
-                {pedido.shipping.address}, {pedido.shipping.city} ({pedido.shipping.postalCode})
-              </dd>
+              <dd>{formatearDireccionEnvio(pedido.shipping)}</dd>
               <dt className="small text-secondary">Medio de pago</dt>
               <dd className="mb-0">{pedido.paymentMethod}</dd>
             </dl>
